@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consultas TRANSFO · Hub interactivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0d14; --bg-1: #0f131d; --bg-2: #161b27; --bg-3: #1d2433; --bg-4: #262e40;
+  --b-1: rgba(255,255,255,0.06); --b-2: rgba(255,255,255,0.10); --b-3: rgba(255,255,255,0.16);
+  --t-1: #ebeef5; --t-2: #a4abbf; --t-3: #6b7387; --t-4: #444b5e;
+  --a: #f0843d; --a-2: #ffac6f; --a-3: #ffd2a8;
+  --a-d: rgba(240,132,61,0.12); --a-d2: rgba(240,132,61,0.22); --a-d3: rgba(240,132,61,0.04);
+  --t-tab: #1b3550; --t-tab-fg: #6fb1f0;
+  --t-1pp: #1a3a2a; --t-1pp-fg: #6dd09a;
+  --t-2pp: #3d2a1a; --t-2pp-fg: #f0a060;
+  --t-ent: #2a1b3d; --t-ent-fg: #c084f5;
+  --t-exg: #3d1a1d; --t-exg-fg: #f07585;
+  --t-cic: #1a3838; --t-cic-fg: #5fd0c4;
+  --t-gen: #2a2a2a; --t-gen-fg: #a4abbf;
+  --ok: #4ade80; --warn: #fbbf24; --err: #f87171; --info: #60a5fa;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="light"] {
+  --bg: #faf8f3; --bg-1: #f4f1e8; --bg-2: #ffffff; --bg-3: #fbf9f3; --bg-4: #ede8d8;
+  --b-1: rgba(0,0,0,0.06); --b-2: rgba(0,0,0,0.10); --b-3: rgba(0,0,0,0.20);
+  --t-1: #1a1d24; --t-2: #525766; --t-3: #818794; --t-4: #b0b5c0;
+  --a: #c66020; --a-2: #e87a30;
+  --a-d: rgba(198,96,32,0.10); --a-d2: rgba(198,96,32,0.18); --a-d3: rgba(198,96,32,0.04);
+  --t-tab: #dde9f6; --t-tab-fg: #1d5694;
+  --t-1pp: #dcefe2; --t-1pp-fg: #1d6f3a;
+  --t-2pp: #fbe7d4; --t-2pp-fg: #a05210;
+  --t-ent: #e9def2; --t-ent-fg: #5e2a8a;
+  --t-exg: #fadcdf; --t-exg-fg: #a01e2d;
+  --t-cic: #d6ece9; --t-cic-fg: #0d6e64;
+  --t-gen: #e3e3e3; --t-gen-fg: #525766;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', -apple-system, system-ui, sans-serif;
+  background: var(--bg); color: var(--t-1);
+  font-size: 15px; line-height: 1.6; min-height: 100vh;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  transition: background 0.3s, color 0.3s;
+}
+
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 15% 0%, var(--a-d3) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 40% at 85% 100%, rgba(95,208,196,0.04) 0%, transparent 50%);
+}
+
+::selection { background: var(--a-d2); color: var(--a-2); }
+[data-theme="light"] ::selection { background: var(--a-d2); color: var(--a); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--bg-4); }
+
+.app { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 28px; }
+
+/* ── TOPBAR ── */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,13,20,0.85);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--b-1);
+  margin: 0 -28px 0 -28px; padding: 0 28px;
+}
+[data-theme="light"] .topbar { background: rgba(250,248,243,0.88); }
+.topbar-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 16px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: 'Fraunces', serif; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; color: var(--t-1); white-space: nowrap; }
+.brand-logo { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, var(--a) 0%, var(--a-2) 100%); display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; color: white; font-weight: 600; font-size: 14px; font-style: italic; }
+.brand-sub { color: var(--t-3); font-weight: 400; font-style: italic; font-size: 14px; }
+.topbar-spacer { flex: 1; }
+.topbar-btn { background: none; border: 1px solid var(--b-2); color: var(--t-2); font-family: inherit; font-size: 12px; font-weight: 500; padding: 7px 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.18s var(--ease); }
+.topbar-btn:hover { border-color: var(--b-3); color: var(--t-1); background: var(--bg-2); }
+.topbar-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.theme-toggle { width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+
+@media (max-width: 600px) { .hide-mobile { display: none; } }
+
+/* ── HERO ── */
+.hero { padding: 64px 0 36px; position: relative; }
+.hero-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--a); background: var(--a-d); border: 1px solid var(--a-d2); padding: 6px 14px; border-radius: 100px; margin-bottom: 24px; }
+.hero-eyebrow::before { content: ''; width: 6px; height: 6px; background: var(--a); border-radius: 50%; box-shadow: 0 0 0 3px var(--a-d), 0 0 8px var(--a-2); animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(0.85); } }
+.hero-title { font-family: 'Fraunces', serif; font-size: clamp(38px, 6vw, 60px); font-weight: 400; line-height: 1.05; letter-spacing: -0.025em; color: var(--t-1); margin-bottom: 18px; }
+.hero-title em { font-style: italic; background: linear-gradient(120deg, var(--a) 0%, var(--a-2) 50%, var(--a-3) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.hero-sub { font-size: 17px; color: var(--t-2); max-width: 640px; font-weight: 300; line-height: 1.55; }
+.hero-deco { position: absolute; right: -20px; top: 40px; width: 240px; height: 200px; opacity: 0.5; pointer-events: none; }
+.hero-deco svg { width: 100%; height: 100%; }
+@media (max-width: 800px) { .hero-deco { display: none; } }
+
+/* ── STATS (only 2 now) ── */
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 36px; max-width: 540px; }
+.stat { background: var(--bg-2); border: 1px solid var(--b-1); border-radius: var(--r-lg); padding: 18px 22px; position: relative; overflow: hidden; transition: border-color 0.2s, transform 0.2s; }
+.stat::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--a-d2), transparent); opacity: 0; transition: opacity 0.3s; }
+.stat:hover { border-color: var(--b-2); transform: translateY(-1px); }
+.stat:hover::before { opacity: 1; }
+.stat-icon { width: 28px; height: 28px; border-radius: 8px; background: var(--a-d); color: var(--a); display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.stat-icon svg { width: 15px; height: 15px; }
+.stat-num { font-family: 'Fraunces', serif; font-size: 32px; font-weight: 500; color: var(--t-1); line-height: 1; margin-bottom: 4px; letter-spacing: -0.02em; }
+.stat-label { font-size: 11px; color: var(--t-3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+@media (max-width: 540px) { .stats { grid-template-columns: 1fr; max-width: 100%; } }
+
+/* ── TABS ── */
+.tabs { display: flex; gap: 2px; background: var(--bg-2); border: 1px solid var(--b-1); border-radius: 12px; padding: 5px; margin-bottom: 28px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { background: none; border: none; color: var(--t-2); font-family: inherit; font-size: 13px; font-weight: 500; padding: 9px 16px; border-radius: 8px; cursor: pointer; white-space: nowrap; transition: all 0.18s var(--ease); display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.tab svg { width: 14px; height: 14px; opacity: 0.65; }
+.tab:hover { color: var(--t-1); }
+.tab.active { background: var(--bg-3); color: var(--t-1); box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+.tab.active svg { opacity: 1; color: var(--a); }
+[data-theme="light"] .tab.active { background: var(--bg-2); border: 1px solid var(--b-2); }
+
+/* ── PANELS ── */
+.panel { display: none; animation: fadeUp 0.4s var(--ease-out) both; }
+.panel.active { display: block; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.panel-h { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 500; letter-spacing: -0.015em; margin-bottom: 6px; color: var(--t-1); }
+.panel-h em { font-style: italic; color: var(--a-2); }
+.panel-sub { font-size: 14px; color: var(--t-3); margin-bottom: 28px; font-weight: 300; }
+
+/* ── INICIO · navigation cards ── */
+.nav-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.nav-card { background: var(--bg-2); border: 1px solid var(--b-1); border-radius: var(--r-lg); padding: 24px 22px 22px; cursor: pointer; transition: all 0.2s var(--ease); position: relative; overflow: hidden; text-align: left; font-family: inherit; color: inherit; width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.nav-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, var(--a-d3) 0%, transparent 50%); opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+.nav-card:hover { border-color: var(--b-3); transform: translateY(-2px); }
+.nav-card:hover::after { opacity: 1; }
+.nav-card:hover .nav-arrow { transform: translateX(4px); color: var(--a); }
+.nav-card-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--a-d); color: var(--a); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.nav-card-icon svg { width: 18px; height: 18px; }
+.nav-card-title { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 500; color: var(--t-1); letter-spacing: -0.01em; line-height: 1.2; }
+.nav-card-desc { font-size: 13.5px; color: var(--t-2); line-height: 1.55; font-weight: 300; flex: 1; }
+.nav-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--b-1); font-size: 11px; color: var(--t-3); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500; }
+.nav-arrow { color: var(--t-3); transition: transform 0.2s var(--ease), color 0.2s; }
+.nav-arrow svg { width: 14px; height: 14px; }
+
+.intro-quote { background: var(--bg-2); border: 1px solid var(--b-1); border-left: 3px solid var(--a); border-radius: var(--r-lg); padding: 24px 26px; margin-top: 24px; }
+.intro-quote-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a); font-weight: 600; margin-bottom: 10px; }
+.intro-quote-text { font-family: 'Fraunces', serif; font-size: 17px; font-style: italic; color: var(--t-1); line-height: 1.5; font-weight: 400; }
+.intro-quote-text em { color: var(--a-2); }
+
+/* ── CONSULTAS panel ── */
+.toolbar { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; }
+.search-wrap { position: relative; }
+.search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--t-3); pointer-events: none; width: 16px; height: 16px; }
+.search-input { width: 100%; background: var(--bg-2); border: 1px solid var(--b-1); border-radius: var(--r-md); padding: 12px 16px 12px 44px; font-family: inherit; font-size: 14px; color: var(--t-1); outline: none; transition: all 0.2s; }
+.search-input::placeholder { color: var(--t-3); }
+.search-input:focus { border-color: var(--a-d2); box-shadow: 0 0 0 3px var(--a-d3); }
+.search-shortcut { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--t-3); background: var(--bg-3); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--b-2); pointer-events: none; }
+
+.filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.filter-btn { font-family: inherit; font-size: 12px; font-weight: 500; padding: 7px 13px; border-radius: 100px; border: 1px solid var(--b-1); background: transparent; color: var(--t-2); cursor: pointer; transition: all 0.18s var(--ease); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.filter-btn:hover { border-color: var(--b-2); color: var(--t-1); }
+.filter-btn.active { background: var(--a-d); border-color: var(--a-d2); color: var(--a-2); }
+.filter-btn .count { color: var(--t-3); font-weight: 400; font-size: 11px; }
+.filter-btn.active .count { color: var(--a); }
+
+.results-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 12px; color: var(--t-3); flex-wrap: wrap; }
+.results-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.results-actions button { background: none; border: none; font-family: inherit; font-size: 12px; color: var(--t-3); cursor: pointer; padding: 4px 10px; border-radius: 6px; display: flex; align-items: center; gap: 5px; transition: all 0.15s; }
+.results-actions button:hover { background: var(--bg-2); color: var(--t-1); }
+.results-actions svg { width: 12px; height: 12px; }
+
+.card { background: var(--bg-2); border: 1px solid var(--b-1); border-radius: var(--r-lg); margin-bottom: 9px; overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s; animation: cardIn 0.3s var(--ease-out) both; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.card:hover { border-color: var(--b-2); }
+.card.hidden { display: none; }
+.card.bookmarked { border-left: 2px solid var(--a); }
+.card.reviewed { opacity: 0.55; }
+.card.reviewed:hover { opacity: 1; }
+.card-h { padding: 18px 20px; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto auto; gap: 14px; align-items: start; user-select: none; }
+.card-num { font-family: 'Fraunces', serif; font-size: 14px; color: var(--t-4); line-height: 1.65; min-width: 22px; text-align: right; font-feature-settings: 'tnum'; }
+.card-main { min-width: 0; }
+.card-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.card-date { font-size: 11px; color: var(--t-4); font-feature-settings: 'tnum'; font-family: 'JetBrains Mono', monospace; }
+.tag { font-size: 10px; font-weight: 500; padding: 3px 9px; border-radius: 100px; letter-spacing: 0.04em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 4px; }
+.tag::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.tag-tab { background: var(--t-tab); color: var(--t-tab-fg); }
+.tag-1pp { background: var(--t-1pp); color: var(--t-1pp-fg); }
+.tag-2pp { background: var(--t-2pp); color: var(--t-2pp-fg); }
+.tag-ent { background: var(--t-ent); color: var(--t-ent-fg); }
+.tag-exg { background: var(--t-exg); color: var(--t-exg-fg); }
+.tag-cic { background: var(--t-cic); color: var(--t-cic-fg); }
+.tag-gen { background: var(--t-gen); color: var(--t-gen-fg); }
+.card-q { font-size: 14.5px; font-weight: 400; color: var(--t-1); line-height: 1.55; }
+.card-actions { display: flex; gap: 4px; align-items: center; }
+.icon-btn { width: 28px; height: 28px; border: none; background: transparent; border-radius: 6px; color: var(--t-3); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+.icon-btn:hover { background: var(--bg-3); color: var(--t-1); }
+.icon-btn svg { width: 14px; height: 14px; }
+.icon-btn.active { color: var(--a); }
+.icon-btn.checked { color: var(--ok); }
+.card-chev { color: var(--t-3); transition: transform 0.3s var(--ease), color 0.2s; flex-shrink: 0; margin-top: 4px; }
+.card-chev svg { width: 14px; height: 14px; }
+.card.open .card-chev { transform: rotate(180deg); color: var(--a); }
+.card-body { max-height: 0; overflow: hidden; transition: max-height 0.4s var(--ease); }
+.card-body-inner { padding: 0 20px 20px 56px; border-top: 1px solid var(--b-1); padding-top: 18px; }
+@media (max-width: 600px) { .card-body-inner { padding-left: 20px; } }
+.resp-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--a); font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.resp-label::after { content: ''; flex: 1; height: 1px; background: var(--a-d2); }
+.resp-text { font-size: 14px; color: var(--t-2); line-height: 1.7; font-weight: 300; }
+.resp-text strong { color: var(--t-1); font-weight: 500; }
+.resp-text em { font-style: italic; color: var(--a-3); }
+[data-theme="light"] .resp-text em { color: var(--a); }
+.resp-by { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.resp-by-left { display: flex; align-items: center; gap: 8px; }
+.avatar { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; flex-shrink: 0; }
+.avatar-doc { background: var(--a-d); color: var(--a); }
+.avatar-alu { background: var(--t-tab); color: var(--t-tab-fg); }
+.by-text { font-size: 12px; color: var(--t-3); }
+
+#empty { display: none; text-align: center; padding: 60px 20px; color: var(--t-3); border: 1px dashed var(--b-1); border-radius: var(--r-lg); background: var(--bg-1); }
+#empty .empty-icon { font-family: 'Fraunces', serif; font-size: 36px; margin-bottom: 14px; opacity: 0.4; color: var(--a); }
+#empty p { font-size: 14px; }
+
+mark { background: var(--a-d2); color: var(--a-2); border-radius: 3px; padding: 0 2px; }
+
+.progress-mini { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--t-3); }
+.progress-mini-bar { width: 80px; height: 4px; background: var(--bg-3); border-radius: 2px; overflow: hidden; }
+.progress-mini-fill { height: 100%; background: linear-gradient(90deg, var(--a) 0%, var(--a-2) 100%); border-radius: 2px; transition: width 0.4s var(--ease); }
+
+/* ── THEORY panel ── */
+.theory-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.theory-card { background: var(--bg-2); border: 1px solid var(--b-1); border-radius: var(--r-lg); overflow: hidden; transition: border-color 0.2s; }
+.theory-card:hover { border-color: var(--b-2); }
+.theory-card-h { padding: 20px 24px; border-bottom: 1px solid var(--b-1); display: flex; align-items: center; gap: 14px; }
+.theory-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', serif; font-size: 15px; font-weight: 500; flex-shrink: 0; }
+.theory-icon.tab { background: var(--t-tab); color: var(--t-tab-fg); }
+.theory-icon.p1  { background: var(--t-1pp); color: var(--t-1pp-fg); }
+.theory-icon.p2  { background: var(--t-2pp); color: var(--t-2pp-fg); }
+.theory-icon.exg { background: var(--t-exg); color: var(--t-exg-fg); }
+.theory-icon.cic { background: var(--t-cic); color: var(--t-cic-fg); }
+.theory-icon.gen { background: var(--t-gen); color: var(--t-gen-fg); }
+.theory-title { font-family: 'Fraunces', serif; font-size: 21px; font-weight: 500; color: var(--t-1); letter-spacing: -0.01em; line-height: 1.2; }
+.theory-meta { font-size: 11px; color: var(--t-3); margin-top: 2px; letter-spacing: 0.04em; }
+.theory-body { padding: 22px 24px 26px; }
+.t-section { margin-bottom: 22px; }
+.t-section:last-child { margin-bottom: 0; }
+.t-section-h { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--t-3); margin-bottom: 10px; }
+.t-text { font-size: 14px; color: var(--t-2); line-height: 1.7; font-weight: 300; }
+.t-text strong { color: var(--t-1); font-weight: 500; }
+.t-text em { font-style: italic; color: var(--a-2); }
+.t-text + .t-text { margin-top: 10px; }
+.t-eq { display: block; background: var(--bg-1); border: 1px solid var(--b-1); border-radius: var(--r-md); padding: 16px 18px; margin: 14px 0; text-align: center; font-size: 17px; position: relative; overflow-x: auto; }
+.t-eq-cap { position: absolute; top: -8px; left: 14px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; background: var(--bg-2); color: var(--t-3); padding: 0 8px; font-weight: 500; }
+.t-list { list-style: none; margin: 10px 0; }
+.t-list li { padding-left: 22px; position: relative; margin-bottom: 8px; font-size: 14px; color: var(--t-2); line-height: 1.6; font-weight: 300; }
+.t-list li::before { content: ''; position: absolute; left: 6px; top: 10px; width: 4px; height: 4px; background: var(--a); border-radius: 50%; }
+.t-list li strong { color: var(--t-1); font-weight: 500; }
+.t-callout { background: rgba(248,113,113,0.06); border: 1px solid rgba(248,113,113,0.18); border-left: 3px solid var(--err); border-radius: var(--r-md); padding: 14px 16px; margin: 14px 0; }
+.t-callout.warn { background: rgba(251,191,36,0.06); border-color: rgba(251,191,36,0.18); border-left-color: var(--warn); }
+.t-callout.info { background: rgba(96,165,250,0.06); border-color: rgba(96,165,250,0.18); border-left-color: var(--info); }
+.t-callout-h { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--err); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.t-callout.warn .t-callout-h { color: var(--warn); }
+.t-callout.info .t-callout-h { color: var(--info); }
+.t-callout-text { font-size: 13.5px; color: var(--t-2); line-height: 1.6; }
+.t-callout-text strong { color: var(--t-1); font-weight: 500; }
+.t-related { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--b-1); font-size: 12px; color: var(--t-3); }
+.t-related-h { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; font-size: 10px; margin-bottom: 8px; }
+.t-related-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.t-pill { font-size: 11px; background: var(--bg-3); border: 1px solid var(--b-1); color: var(--t-2); padding: 4px 10px; border-radius: 100px; cursor: pointer; text-decoration: none; font-family: inherit; transition: all 0.15s; }
+.t-pill:hover { border-color: var(--a-d2); color: var(--a-2); background: var(--a-d); }
+
+.formula-inline { font-family: 'JetBrains Mono', monospace; font-size: 0.92em; background: var(--bg-3); padding: 1px 5px; border-radius: 3px; color: var(--a-2); }
+
+/* ── DIAGRAMS / CALC panels ── */
+.diag-grid, .calc-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.diag-card, .calc-card { background: var(--bg-2); border: 1px solid var(--b-1); border-radius: var(--r-lg); padding: 22px 24px 24px; overflow: hidden; }
+.diag-h { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 14px; }
+.diag-title, .calc-title { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 500; letter-spacing: -0.01em; }
+.diag-desc { font-size: 13px; color: var(--t-3); margin-bottom: 18px; font-weight: 300; }
+.diag-svg-wrap { background: var(--bg-1); border: 1px solid var(--b-1); border-radius: var(--r-md); padding: 20px; margin-bottom: 16px; position: relative; overflow: hidden; }
+[data-theme="light"] .diag-svg-wrap { background: #fdfaf3; }
+.diag-svg-wrap svg { width: 100%; height: auto; display: block; }
+.diag-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.diag-toggle { font-family: inherit; font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 100px; border: 1px solid var(--b-1); background: transparent; color: var(--t-2); cursor: pointer; transition: all 0.18s var(--ease); display: flex; align-items: center; gap: 6px; }
+.diag-toggle::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--t-3); transition: background 0.15s; }
+.diag-toggle:hover { border-color: var(--b-2); color: var(--t-1); }
+.diag-toggle.active { background: var(--a-d); border-color: var(--a-d2); color: var(--a-2); }
+.diag-toggle.active::before { background: var(--a); box-shadow: 0 0 6px var(--a-2); }
+.diag-toggle[data-color="red"]::before    { background: #f87171; }
+.diag-toggle[data-color="green"]::before  { background: #4ade80; }
+.diag-toggle[data-color="blue"]::before   { background: #60a5fa; }
+.diag-toggle[data-color="purple"]::before { background: #c084f5; }
+.diag-toggle[data-color="amber"]::before  { background: #fbbf24; }
+.diag-toggle[data-color="teal"]::before   { background: #5fd0c4; }
+.diag-explainer { font-size: 13px; color: var(--t-2); line-height: 1.7; background: var(--bg-1); border-left: 2px solid var(--a); padding: 12px 14px; border-radius: 0 var(--r-md) var(--r-md) 0; font-weight: 300; margin-top: 6px; }
+.diag-explainer strong { color: var(--t-1); font-weight: 500; }
+
+.svg-axis { stroke: var(--t-3); stroke-width: 1.2; fill: none; }
+.svg-grid { stroke: var(--b-1); stroke-width: 0.5; stroke-dasharray: 2 2; fill: none; }
+.svg-label-axis { fill: var(--t-3); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+.svg-label-pt { fill: var(--t-1); font-family: 'Fraunces', serif; font-size: 13px; font-weight: 500; }
+.svg-label-proc { font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500; }
+.svg-curve { stroke-width: 2; fill: none; transition: opacity 0.25s, stroke-width 0.25s; }
+.svg-curve.dim { opacity: 0.18; }
+.svg-curve.highlight { stroke-width: 3; }
+.svg-pt { fill: var(--t-1); stroke: var(--bg-1); stroke-width: 1.5; }
+.svg-area { transition: opacity 0.25s; }
+
+/* ── CALC inputs ── */
+.calc-formula { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--a-2); margin-bottom: 18px; background: var(--bg-1); display: inline-block; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--b-1); }
+.calc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+@media (max-width: 600px) { .calc-row { grid-template-columns: 1fr; } }
+.calc-input-group { display: flex; flex-direction: column; }
+.calc-input-group label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--t-3); margin-bottom: 6px; font-weight: 500; }
+.calc-input-wrap { position: relative; display: flex; align-items: center; }
+.calc-input { width: 100%; background: var(--bg-1); border: 1px solid var(--b-1); border-radius: var(--r-md); padding: 10px 50px 10px 14px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--t-1); outline: none; transition: all 0.2s; }
+.calc-input:focus { border-color: var(--a-d2); box-shadow: 0 0 0 3px var(--a-d3); }
+.calc-unit { position: absolute; right: 12px; font-size: 11px; color: var(--t-3); font-family: 'JetBrains Mono', monospace; pointer-events: none; }
+.calc-result { margin-top: 18px; padding: 18px; background: var(--bg-1); border: 1px solid var(--a-d2); border-radius: var(--r-md); text-align: center; position: relative; }
+.calc-result-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--a); margin-bottom: 6px; font-weight: 600; }
+.calc-result-val { font-family: 'Fraunces', serif; font-size: 30px; font-weight: 500; color: var(--t-1); letter-spacing: -0.02em; line-height: 1.1; }
+.calc-result-unit { font-size: 14px; color: var(--t-3); margin-left: 4px; font-family: 'JetBrains Mono', monospace; }
+.calc-warn { margin-top: 12px; padding: 10px 14px; background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.2); border-radius: var(--r-md); font-size: 12.5px; color: var(--warn); display: none; }
+.calc-warn.show { display: block; }
+.calc-warn strong { color: var(--t-1); font-weight: 500; }
+.calc-extra { margin-top: 12px; font-size: 12px; color: var(--t-3); font-family: 'JetBrains Mono', monospace; text-align: center; }
+
+/* ── SIMULATOR panel ── */
+.sim-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start; }
+@media (max-width: 900px) { .sim-grid { grid-template-columns: 1fr; } }
+
+.sim-canvas { background: var(--bg-2); border: 1px solid var(--b-1); border-radius: var(--r-lg); padding: 20px; position: sticky; top: 80px; }
+@media (max-width: 900px) { .sim-canvas { position: static; } }
+
+.sim-canvas svg { width: 100%; height: auto; display: block; }
+
+.sim-status { margin-top: 14px; padding: 12px 14px; border-radius: var(--r-md); font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 10px; transition: all 0.3s; }
+.sim-status.ok { background: rgba(74,222,128,0.10); border: 1px solid rgba(74,222,128,0.25); color: var(--ok); }
+.sim-status.warn { background: rgba(251,191,36,0.10); border: 1px solid rgba(251,191,36,0.25); color: var(--warn); }
+.sim-status.err { background: rgba(248,113,113,0.10); border: 1px solid rgba(248,113,113,0.25); color: var(--err); }
+.sim-status-icon { width: 18px; height: 18px; flex-shrink: 0; }
+
+.sim-controls { background: var(--bg-2); border: 1px solid var(--b-1); border-radius: var(--r-lg); padding: 22px 24px; }
+.sim-section { margin-bottom: 22px; }
+.sim-section:last-child { margin-bottom: 0; }
+.sim-section-h { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--t-3); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.sim-section-h::before { content: ''; width: 12px; height: 1px; background: var(--a); }
+
+.sim-input-group { margin-bottom: 14px; }
+.sim-input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.sim-input-label { font-size: 13px; color: var(--t-1); flex: 1; display: flex; align-items: baseline; gap: 6px; }
+.sim-input-label .desc { font-size: 11px; color: var(--t-3); font-weight: 300; }
+.sim-input { width: 90px; background: var(--bg-1); border: 1px solid var(--b-1); border-radius: 6px; padding: 6px 9px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--t-1); outline: none; transition: all 0.2s; text-align: right; }
+.sim-input:focus { border-color: var(--a-d2); box-shadow: 0 0 0 2px var(--a-d3); }
+.sim-input-unit { font-size: 11px; color: var(--t-3); font-family: 'JetBrains Mono', monospace; min-width: 22px; }
+.sim-slider { width: 100%; -webkit-appearance: none; appearance: none; height: 4px; background: var(--bg-3); border-radius: 2px; outline: none; cursor: pointer; }
+.sim-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; background: var(--a); border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 3px var(--bg-2); transition: all 0.15s; }
+.sim-slider::-webkit-slider-thumb:hover { transform: scale(1.15); box-shadow: 0 0 0 3px var(--bg-2), 0 0 8px var(--a-d2); }
+.sim-slider::-moz-range-thumb { width: 14px; height: 14px; background: var(--a); border: none; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 3px var(--bg-2); }
+
+.sim-mode { display: flex; gap: 4px; padding: 3px; background: var(--bg-1); border: 1px solid var(--b-1); border-radius: 8px; margin-bottom: 14px; }
+.sim-mode-btn { flex: 1; background: none; border: none; font-family: inherit; font-size: 12px; font-weight: 500; color: var(--t-2); padding: 7px 12px; border-radius: 6px; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.sim-mode-btn.active { background: var(--bg-3); color: var(--a); }
+
+.sim-results { background: var(--bg-2); border: 1px solid var(--b-1); border-radius: var(--r-lg); padding: 22px 24px; margin-top: 18px; }
+.sim-result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sim-result-tile { background: var(--bg-1); border: 1px solid var(--b-1); border-radius: var(--r-md); padding: 14px 16px; }
+.sim-result-tile.full { grid-column: 1 / -1; }
+.sim-result-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--t-3); font-weight: 600; margin-bottom: 5px; }
+.sim-result-val { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 500; color: var(--t-1); letter-spacing: -0.015em; line-height: 1.2; }
+.sim-result-val .unit { font-size: 13px; color: var(--t-3); margin-left: 4px; font-family: 'JetBrains Mono', monospace; }
+.sim-result-val.pos { color: var(--ok); }
+.sim-result-val.neg { color: var(--err); }
+.sim-result-extra { font-size: 11px; color: var(--t-3); margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+
+.exergy-bars { margin-top: 16px; }
+.exergy-bar-row { display: grid; grid-template-columns: 130px 1fr 80px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 12px; }
+.exergy-bar-label { color: var(--t-2); }
+.exergy-bar-track { height: 22px; background: var(--bg-1); border: 1px solid var(--b-1); border-radius: 4px; position: relative; overflow: hidden; }
+.exergy-bar-zero { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--t-3); left: 50%; opacity: 0.5; }
+.exergy-bar-fill { position: absolute; top: 0; bottom: 0; transition: all 0.4s var(--ease); }
+.exergy-bar-fill.pos { background: linear-gradient(90deg, transparent, rgba(74,222,128,0.8)); }
+.exergy-bar-fill.neg { background: linear-gradient(270deg, transparent, rgba(248,113,113,0.8)); }
+.exergy-bar-val { font-family: 'JetBrains Mono', monospace; text-align: right; color: var(--t-1); font-size: 12px; }
+
+/* ── FOOTER ── */
+footer { margin-top: 80px; padding: 40px 0 60px; border-top: 1px solid var(--b-1); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--t-3); }
+footer a { color: var(--t-3); text-decoration: none; border: 1px solid var(--b-1); padding: 6px 14px; border-radius: 100px; transition: all 0.18s; }
+footer a:hover { border-color: var(--b-2); color: var(--t-1); }
+footer .heart { color: var(--a); }
+
+@media print {
+  body { background: white; color: black; }
+  .topbar, .tabs, .toolbar, .results-bar, .icon-btn, .card-chev, footer, .hero-deco, .diag-controls, .calc-input, .sim-controls, .sim-mode { display: none !important; }
+  .panel { display: block !important; }
+  .card { break-inside: avoid; border: 1px solid #ccc; box-shadow: none; }
+  .card-body { max-height: none !important; }
+  .card-body-inner { padding: 16px !important; }
+}
+</style>
+</head>
+<body data-theme="dark">
+
+<div class="topbar">
+  <div class="topbar-inner app">
+    <div class="brand">
+      <div class="brand-logo">T</div>
+      <span>Consultas <span class="brand-sub">/ Transformación de la Energía</span></span>
+    </div>
+    <div class="topbar-spacer"></div>
+    <button class="topbar-btn" onclick="window.print()" title="Imprimir o exportar a PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      <span class="hide-mobile">Imprimir</span>
+    </button>
+    <button class="topbar-btn theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Cambiar tema">
+      <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="app">
+
+<section class="hero">
+  <div class="hero-eyebrow">UBA · Grupo de consultas activo</div>
+  <h1 class="hero-title">Hub de <em>Consultas</em><br>Transformación de la Energía</h1>
+
+
+  <div class="hero-deco">
+    <svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="curveGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f0843d" stop-opacity="0.6"/><stop offset="100%" stop-color="#ffac6f" stop-opacity="0.1"/></linearGradient></defs>
+      <path d="M30,180 Q60,80 200,40" stroke="url(#curveGrad)" stroke-width="1.2" fill="none" opacity="0.7"/>
+      <path d="M30,180 Q70,110 200,70" stroke="url(#curveGrad)" stroke-width="1.2" fill="none" opacity="0.5"/>
+      <path d="M30,180 Q80,140 200,100" stroke="url(#curveGrad)" stroke-width="1.2" fill="none" opacity="0.35"/>
+      <path d="M30,180 Q90,160 200,135" stroke="url(#curveGrad)" stroke-width="1.2" fill="none" opacity="0.22"/>
+      <text x="200" y="32" fill="#f0843d" font-family="JetBrains Mono" font-size="9" opacity="0.5">T₁</text>
+      <text x="200" y="62" fill="#f0843d" font-family="JetBrains Mono" font-size="9" opacity="0.4">T₂</text>
+      <text x="200" y="92" fill="#f0843d" font-family="JetBrains Mono" font-size="9" opacity="0.3">T₃</text>
+      <line x1="30" y1="180" x2="220" y2="180" stroke="#444b5e" stroke-width="0.8"/>
+      <line x1="30" y1="20" x2="30" y2="180" stroke="#444b5e" stroke-width="0.8"/>
+      <text x="220" y="195" fill="#6b7387" font-family="JetBrains Mono" font-size="10">v</text>
+      <text x="14" y="25" fill="#6b7387" font-family="JetBrains Mono" font-size="10">P</text>
+    </svg>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stat">
+    <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+    <div class="stat-num" data-counter="23">0</div>
+    <div class="stat-label">Consultas totales</div>
+  </div>
+  <div class="stat">
+    <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+    <div class="stat-num" data-counter="14">0</div>
+    <div class="stat-label">Respuestas de docentes</div>
+  </div>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-panel="inicio" role="tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Inicio
+  </button>
+  <button class="tab" data-panel="consultas" role="tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Consultas <span style="opacity:0.55">23</span>
+  </button>
+  <button class="tab" data-panel="teoria" role="tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    Teoría
+  </button>
+  <button class="tab" data-panel="diagramas" role="tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Diagramas
+  </button>
+  <button class="tab" data-panel="calc" role="tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/></svg>
+    Calculadoras
+  </button>
+  <button class="tab" data-panel="simulador" role="tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M10 20H4v-6"/><path d="M20 4l-7 7"/><path d="M4 20l7-7"/></svg>
+    Simulador
+  </button>
+</nav>
+
+<!-- ═══════════════ INICIO ═══════════════ -->
+<section class="panel active" id="panel-inicio" role="tabpanel">
+  <h2 class="panel-h">Bienvenido al <em>hub</em></h2>
+  <p class="panel-sub">Cinco secciones para revisar las consultas del grupo, repasar teoría y experimentar con simulaciones.</p>
+
+  <div class="nav-grid">
+    <button class="nav-card" data-goto="consultas">
+      <div class="nav-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <div class="nav-card-title">Consultas</div>
+      <div class="nav-card-desc">Las 23 dudas del grupo de WhatsApp con su respuesta. Filtros por tema, búsqueda en tiempo real y marcado de favoritas o revisadas.</div>
+      <div class="nav-card-foot">
+        <span>Buscar · filtrar · marcar</span>
+        <span class="nav-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+      </div>
+    </button>
+
+    <button class="nav-card" data-goto="teoria">
+      <div class="nav-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+      <div class="nav-card-title">Teoría</div>
+      <div class="nav-card-desc">Resumen de los apuntes y diapositivas oficiales: 1° y 2° principio, Carnot, exergía, máquinas. Cada sección enlaza con las consultas relacionadas.</div>
+      <div class="nav-card-foot">
+        <span>Conceptos · ecuaciones · ejemplos</span>
+        <span class="nav-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+      </div>
+    </button>
+
+    <button class="nav-card" data-goto="diagramas">
+      <div class="nav-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <div class="nav-card-title">Diagramas</div>
+      <div class="nav-card-desc">Esquemas SVG interactivos: convención de signos, ciclo de Carnot en T-s, expansión real vs ideal, regiones de la campana de saturación.</div>
+      <div class="nav-card-foot">
+        <span>Procesos · ciclos · estados</span>
+        <span class="nav-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+      </div>
+    </button>
+
+    <button class="nav-card" data-goto="calc">
+      <div class="nav-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/></svg></div>
+      <div class="nav-card-title">Calculadoras</div>
+      <div class="nav-card-desc">Tres herramientas para verificar resultados: rendimiento de Carnot, identificación del estado bifásico y interpolación lineal en tablas.</div>
+      <div class="nav-card-foot">
+        <span>Carnot · estado · interpolación</span>
+        <span class="nav-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+      </div>
+    </button>
+
+    <button class="nav-card" data-goto="simulador">
+      <div class="nav-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M10 20H4v-6"/><path d="M20 4l-7 7"/><path d="M4 20l7-7"/></svg></div>
+      <div class="nav-card-title">Simulador</div>
+      <div class="nav-card-desc">Esquema de fuente caliente · MT · fuente fría con punto muerto configurable. Mostrá en tiempo real cómo varía la exergía de cada componente.</div>
+      <div class="nav-card-foot">
+        <span>Fuentes · MT · exergía</span>
+        <span class="nav-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+      </div>
+    </button>
+  </div>
+
+  <div class="intro-quote">
+    <div class="intro-quote-label">Para tener presente</div>
+    <p class="intro-quote-text">"En todo proceso se va a destruir <em>exergía</em> —o a lo sumo se la va a mantener constante. En todo proceso se va a destruir capacidad de producir un trabajo."</p>
+  </div>
+</section>
+
+<!-- ═══════════════ CONSULTAS ═══════════════ -->
+<section class="panel" id="panel-consultas" role="tabpanel">
+  <h2 class="panel-h">Las <em>23 consultas</em>, completas</h2>
+  <p class="panel-sub">Click para expandir. Marcá las revisadas y guardá favoritas.</p>
+
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="search" class="search-input" placeholder="Buscar por concepto, fecha, fórmula…" autocomplete="off">
+      <span class="search-shortcut">⌘K</span>
+    </div>
+    <div class="filter-row">
+      <button class="filter-btn active" data-cat="all">Todas <span class="count">23</span></button>
+      <button class="filter-btn" data-cat="tab">Tablas <span class="count">3</span></button>
+      <button class="filter-btn" data-cat="1pp">1° Principio <span class="count">4</span></button>
+      <button class="filter-btn" data-cat="2pp">2° Principio <span class="count">4</span></button>
+      <button class="filter-btn" data-cat="ent">Entropía <span class="count">3</span></button>
+      <button class="filter-btn" data-cat="exg">Exergía <span class="count">3</span></button>
+      <button class="filter-btn" data-cat="cic">Ciclos <span class="count">4</span></button>
+      <button class="filter-btn" data-cat="gen">General <span class="count">2</span></button>
+      <button class="filter-btn" data-special="bookmarked" id="bookFilter">★ Favoritas <span class="count" id="bookCount">0</span></button>
+    </div>
+  </div>
+
+  <div class="results-bar">
+    <div class="progress-mini">
+      <span><span id="reviewedCount">0</span> de 23 revisadas</span>
+      <div class="progress-mini-bar"><div class="progress-mini-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div class="results-actions">
+      <button onclick="toggleSort()" id="sortBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+        <span id="sortLabel">Más reciente</span>
+      </button>
+      <button onclick="expandAll()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        Expandir
+      </button>
+      <button onclick="collapseAll()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+        Colapsar
+      </button>
+    </div>
+  </div>
+
+  <div id="cardList"></div>
+  <div id="empty"><div class="empty-icon">∅</div><p>No se encontraron consultas que coincidan con tu búsqueda.</p></div>
+</section>
+<!-- ═══════════════ TEORÍA ═══════════════ -->
+<section class="panel" id="panel-teoria" role="tabpanel">
+  <h2 class="panel-h">Teoría <em>oficial</em> + dudas relacionadas</h2>
+  <p class="panel-sub">Resumen de los apuntes y diapositivas de la cátedra, con las consultas del grupo enlazadas a cada concepto.</p>
+
+  <div class="theory-grid">
+
+    <!-- Conceptos generales -->
+    <article class="theory-card" id="th-gen">
+      <div class="theory-card-h">
+        <div class="theory-icon gen">∇</div>
+        <div>
+          <div class="theory-title">Conceptos generales</div>
+          <div class="theory-meta">Equilibrio · reversibilidad · sustancias · convención de signos</div>
+        </div>
+      </div>
+      <div class="theory-body">
+
+        <div class="t-section">
+          <div class="t-section-h">Estado y equilibrio termodinámico</div>
+          <p class="t-text">El estado de un sistema queda completamente definido por sus propiedades intensivas. La termodinámica clásica trabaja siempre <strong>de estado de equilibrio a estado de equilibrio</strong>: si un cilindro-pistón está en equilibrio mecánico al inicio y al final, las presiones del gas y la externa coinciden, aunque el enunciado no lo diga.</p>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Convención de signos</div>
+          <p class="t-text">Para sistemas cerrados: <strong>Q &gt; 0</strong> cuando entra al sistema (calor recibido) y <strong>Q &lt; 0</strong> cuando sale. <strong>W &gt; 0</strong> cuando lo realiza el sistema (sale) y <strong>W &lt; 0</strong> cuando se lo realizan (entra). El signo se asigna siempre <em>respecto del sistema</em>.</p>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Tipos de sustancia</div>
+          <ul class="t-list">
+            <li><strong>Gas ideal:</strong> aire, oxígeno, nitrógeno, CO₂ a baja presión. Cumple <span class="formula-inline">P·v = R·T</span>. <em>U y H son funciones únicamente de T</em> (Joule, Joule-Thomson).</li>
+            <li><strong>Vapor de agua y refrigerante:</strong> <em>no</em> son gases ideales. Sus propiedades se obtienen exclusivamente de tabla.</li>
+            <li><strong>Líquidos y sólidos (incompresibles):</strong> <span class="formula-inline">v ≈ cte</span>, una sola capacidad calorífica <span class="formula-inline">C</span>, y <span class="formula-inline">ΔU ≈ ΔH ≈ C·ΔT</span>.</li>
+          </ul>
+        </div>
+
+        <div class="t-callout warn">
+          <div class="t-callout-h">⚠ La identificación correcta del fluido es clave</div>
+          <div class="t-callout-text">Antes de elegir una ecuación, hay que saber si el fluido es gas ideal, vapor o líquido. Aplicar <span class="formula-inline">ΔH = Cp·ΔT</span> al vapor o usar tablas para el aire son los dos errores más frecuentes de la cursada.</div>
+        </div>
+
+      </div>
+    </article>
+
+    <!-- Tablas -->
+    <article class="theory-card" id="th-tab">
+      <div class="theory-card-h">
+        <div class="theory-icon tab">T</div>
+        <div>
+          <div class="theory-title">Tablas termodinámicas</div>
+          <div class="theory-meta">Cengel · interpolación · identificación de estados</div>
+        </div>
+      </div>
+      <div class="theory-body">
+
+        <div class="t-section">
+          <div class="t-section-h">Identificar el estado de un fluido</div>
+          <p class="t-text">Dado un par de propiedades intensivas (por ejemplo P y v), se compara el valor con los de saturación a esa presión:</p>
+          <ul class="t-list">
+            <li>Si <strong>v &lt; v<sub>f</sub></strong> → líquido subenfriado.</li>
+            <li>Si <strong>v<sub>f</sub> ≤ v ≤ v<sub>g</sub></strong> → mezcla líquido-vapor (calcular título <em>x</em>).</li>
+            <li>Si <strong>v &gt; v<sub>g</sub></strong> → vapor sobrecalentado.</li>
+          </ul>
+          <div class="t-eq"><span class="t-eq-cap">Cálculo del título</span><span class="katex-eq">x = (v - v_f) / (v_g - v_f)</span></div>
+          <p class="t-text">Para cualquier propiedad intensiva <em>y</em> en mezcla: <span class="formula-inline">y = y<sub>f</sub> + x·(y<sub>g</sub> − y<sub>f</sub>)</span>.</p>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Cuándo interpolar</div>
+          <p class="t-text">Si el dato pedido no aparece en la tabla, se hace interpolación lineal entre los dos valores tabulados más cercanos. Aplica tanto a vapor sobrecalentado (entre presiones o temperaturas) como a la zona de saturación.</p>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Sustancias y unidades</div>
+          <p class="t-text">En esta materia se usan las tablas de <strong>agua</strong> y de <strong>refrigerante</strong>. No hace falta imprimir todo el Cengel.</p>
+        </div>
+
+        <div class="t-callout warn">
+          <div class="t-callout-h">⚠ Cuidado con C<sub>p</sub> en °C</div>
+          <div class="t-callout-text">Los calores específicos se definen sobre <strong>diferencias de temperatura</strong>. El valor numérico es el mismo en kJ/kg·°C que en kJ/kg·K, porque <strong>1 °C = 1 K</strong> de intervalo. <em>No hay que convertir.</em> En cambio, en cualquier fórmula con T absoluta (rendimiento de Carnot, gases ideales) <strong>siempre</strong> Kelvin.</div>
+        </div>
+
+        <div class="t-related">
+          <div class="t-related-h">Consultas relacionadas</div>
+          <div class="t-related-pills">
+            <a class="t-pill" data-jump="1">#1 · Interpolar 180 °C</a>
+            <a class="t-pill" data-jump="2">#2 · Identificar mezcla</a>
+            <a class="t-pill" data-jump="3">#3 · Qué tablas imprimir</a>
+            <a class="t-pill" data-jump="11">#11 · Cp en °C</a>
+          </div>
+        </div>
+
+      </div>
+    </article>
+
+    <!-- 1° Principio -->
+    <article class="theory-card" id="th-1pp">
+      <div class="theory-card-h">
+        <div class="theory-icon p1">1°</div>
+        <div>
+          <div class="theory-title">Primer principio de la termodinámica</div>
+          <div class="theory-meta">Conservación de la energía · sistemas cerrados y abiertos</div>
+        </div>
+      </div>
+      <div class="theory-body">
+
+        <div class="t-section">
+          <div class="t-section-h">Idea central</div>
+          <p class="t-text">La energía no se crea ni se destruye, solo cambia de forma. La variación de energía de un sistema es igual a la energía que entra menos la que sale.</p>
+          <div class="t-eq"><span class="katex-eq">\Delta E_{sistema} = E_{entrada} - E_{salida}</span></div>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Formas de la energía</div>
+          <ul class="t-list">
+            <li><strong>Estáticas:</strong> macroscópicas (E<sub>p</sub>, E<sub>c</sub>) y microscópica (U). Son propiedades del sistema.</li>
+            <li><strong>Dinámicas:</strong> calor (Q), trabajo (W) y flujo de masa. <em>Cruzan</em> los límites del sistema.</li>
+          </ul>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Sistemas cerrados</div>
+          <p class="t-text">No hay flujo de masa. Sin variaciones macroscópicas relevantes:</p>
+          <div class="t-eq"><span class="t-eq-cap">1° Ppio · Sist. cerrado</span><span class="katex-eq">\Delta U = Q - W</span></div>
+          <p class="t-text">El trabajo de frontera móvil es <span class="formula-inline">W = ∫ P·dv</span>. Solo se puede sacar P fuera de la integral si es constante; si v varía durante el proceso, no se puede sacar v.</p>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Sistemas abiertos en estado estacionario</div>
+          <p class="t-text">Hay flujo de masa atravesando un volumen de control. Las propiedades del VC no varían en el tiempo:</p>
+          <div class="t-eq"><span class="t-eq-cap">1° Ppio · Sist. abierto estacionario</span><span class="katex-eq">\Delta H_{e-s} = Q - W_c</span></div>
+          <p class="t-text">El <strong>trabajo de circulación</strong> es <span class="formula-inline">W<sub>c</sub> = − ∫ v·dP</span>. La diferencia <span class="formula-inline">ΔH<sub>e-s</sub> = h<sub>s</sub> − h<sub>e</sub></span> (salida menos entrada).</p>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Sistemas abiertos no estacionarios</div>
+          <p class="t-text">Si hay acumulación dentro del VC (típico: llenado/vaciado de tanques), aparece un término extra:</p>
+          <div class="t-eq"><span class="katex-eq">\Delta H_{e-s} + \Delta U_{VC} = Q - W_c</span></div>
+        </div>
+
+        <div class="t-callout">
+          <div class="t-callout-h">✕ Error frecuente con el signo de ΔH<sub>e-s</sub></div>
+          <div class="t-callout-text">Como es un <strong>delta</strong>, ΔH<sub>e-s</sub> = h<sub>s</sub> − h<sub>e</sub> (salida menos entrada). Si en un llenado de tanque interpretás al revés, te queda ΔU negativa y no tiene sentido físico.</div>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Equipos típicos en sistemas abiertos</div>
+          <ul class="t-list">
+            <li><strong>Turbina:</strong> el fluido se expande y entrega trabajo (W<sub>c</sub> sale). Generalmente adiabática.</li>
+            <li><strong>Compresor / Bomba:</strong> recibe trabajo para aumentar la presión. Misma fórmula para ambos: la <em>bomba</em> es un compresor para líquidos.</li>
+            <li><strong>Intercambiador de calor:</strong> dos corrientes intercambian Q sin mezclarse. <em>Q cedido por una = Q absorbido por la otra</em>.</li>
+            <li><strong>Cámara de mezcla:</strong> dos corrientes se juntan. Balance de masa y energía simultáneos.</li>
+            <li><strong>Válvula:</strong> proceso de estrangulamiento. <em>h<sub>e</sub> = h<sub>s</sub></em> (isentálpico).</li>
+          </ul>
+        </div>
+
+        <div class="t-callout info">
+          <div class="t-callout-h">💡 Las dos experiencias clave</div>
+          <div class="t-callout-text"><strong>Joule:</strong> en una expansión libre adiabática (Q=0, W=0), el aire no cambia de temperatura. Conclusión: <em>U = f(T)</em>, válido únicamente para gases ideales.<br><strong>Joule-Thomson:</strong> en un estrangulamiento adiabático (válvula con tapón poroso), el aire no cambia de temperatura aunque cae la presión. Conclusión: <em>H = f(T)</em>, también solo para gases ideales.</div>
+        </div>
+
+        <div class="t-related">
+          <div class="t-related-h">Consultas relacionadas</div>
+          <div class="t-related-pills">
+            <a class="t-pill" data-jump="4">#4 · Signo de ΔH(e-s)</a>
+            <a class="t-pill" data-jump="5">#5 · Volumen en integral W</a>
+            <a class="t-pill" data-jump="6">#6 · Intercambiador con río</a>
+            <a class="t-pill" data-jump="7">#7 · ΔV del cilindro</a>
+          </div>
+        </div>
+
+      </div>
+    </article>
+
+    <!-- 2° Principio -->
+    <article class="theory-card" id="th-2pp">
+      <div class="theory-card-h">
+        <div class="theory-icon p2">2°</div>
+        <div>
+          <div class="theory-title">Segundo principio · Carnot</div>
+          <div class="theory-meta">Irreversibilidades · ciclo de Carnot · rendimiento térmico</div>
+        </div>
+      </div>
+      <div class="theory-body">
+
+        <div class="t-section">
+          <div class="t-section-h">Enunciado matemático</div>
+          <div class="t-eq"><span class="t-eq-cap">2° Ppio</span><span class="katex-eq">\Delta S_U \geq 0</span></div>
+          <p class="t-text">La entropía del universo siempre aumenta (procesos irreversibles) o se mantiene constante (procesos reversibles ideales). El segundo principio es lo que diferencia los procesos posibles de los imposibles, aunque ambos respeten la conservación de la energía.</p>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Procesos reversibles e irreversibles</div>
+          <p class="t-text">Un proceso es <strong>reversible</strong> si el sistema y todo lo que interactúa con él pueden volver al estado original sin quedar ningún efecto en el entorno. Es una <em>idealización</em>: en la realidad todos los procesos son irreversibles. Las fuentes de irreversibilidad típicas son: fricción, transferencia de calor con ΔT finita, expansión libre, mezcla, reacciones químicas espontáneas.</p>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Ciclo de Carnot</div>
+          <p class="t-text">Es el ciclo reversible ideal de máxima eficiencia entre dos focos de temperatura. Compuesto por <strong>4 procesos reversibles</strong>:</p>
+          <ul class="t-list">
+            <li>1→2: <strong>Expansión isotérmica</strong> a T<sub>H</sub> (recibe Q<sub>H</sub> de la fuente caliente).</li>
+            <li>2→3: <strong>Expansión adiabática reversible</strong> (isoentrópica).</li>
+            <li>3→4: <strong>Compresión isotérmica</strong> a T<sub>L</sub> (cede Q<sub>L</sub> a la fuente fría).</li>
+            <li>4→1: <strong>Compresión adiabática reversible</strong> (isoentrópica).</li>
+          </ul>
+          <div class="t-eq"><span class="t-eq-cap">Rendimiento de Carnot</span><span class="katex-eq">\eta_{Carnot} = 1 - \frac{T_L}{T_H}</span></div>
+          <p class="t-text">Es el rendimiento <em>máximo teórico</em> entre dos focos a T<sub>H</sub> y T<sub>L</sub>: ningún ciclo real puede superarlo. Depende solo de las temperaturas absolutas.</p>
+        </div>
+
+        <div class="t-callout">
+          <div class="t-callout-h">✕ Las temperaturas SIEMPRE en Kelvin</div>
+          <div class="t-callout-text">La fórmula <span class="formula-inline">η = 1 − T<sub>L</sub>/T<sub>H</sub></span> es una <strong>razón de temperaturas absolutas</strong>. Usar °C da resultados incorrectos. La única excepción es anotar datos iniciales en una tabla; para todos los cálculos, Kelvin.</div>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Carnot vs. ciclos reales</div>
+          <p class="t-text">Carnot es <strong>ideal</strong>: en la práctica no existe. Por ejemplo, en la expansión isotérmica con vapor el ciclo puede salir de la campana hacia vapor sobrecalentado, algo que en la realidad sería imposible mantener a T constante. Por eso los ciclos reales (Rankine, Brayton) introducen aproximaciones realistas y ya no son reversibles.</p>
+        </div>
+
+        <div class="t-related">
+          <div class="t-related-h">Consultas relacionadas</div>
+          <div class="t-related-pills">
+            <a class="t-pill" data-jump="12">#12 · Encarar Carnot</a>
+            <a class="t-pill" data-jump="13">#13 · Cerrar ecuaciones</a>
+            <a class="t-pill" data-jump="14">#14 · Kelvin vs Celsius</a>
+            <a class="t-pill" data-jump="15">#15 · Salida de la campana</a>
+          </div>
+        </div>
+
+      </div>
+    </article>
+
+    <!-- Exergía -->
+    <article class="theory-card" id="th-exg">
+      <div class="theory-card-h">
+        <div class="theory-icon exg">X</div>
+        <div>
+          <div class="theory-title">Exergía</div>
+          <div class="theory-meta">Trabajo útil máximo · destrucción · rendimiento exergético</div>
+        </div>
+      </div>
+      <div class="theory-body">
+
+        <div class="t-section">
+          <div class="t-section-h">Definición</div>
+          <p class="t-text">La <strong>exergía</strong> es la propiedad de un sistema que cuantifica su <em>capacidad de producir un trabajo útil máximo</em>, asumiendo que evoluciona hasta el equilibrio termodinámico con un estado de referencia (típicamente la atmósfera, T<sub>0</sub>, P<sub>0</sub>).</p>
+          <p class="t-text">Es una medida del <em>desequilibrio</em> del sistema con el ambiente: cuanto más lejos del equilibrio, más exergía tiene. Cuando un sistema llega al estado de referencia, su exergía es cero.</p>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Variación de exergía</div>
+          <div class="t-eq"><span class="t-eq-cap">Sistema cerrado</span><span class="katex-eq">\Delta X = \Delta U - T_0 \Delta S + p_0 \Delta V</span></div>
+          <div class="t-eq"><span class="t-eq-cap">Sistema abierto estacionario</span><span class="katex-eq">\Delta X = \Delta H - T_0 \Delta S + \Delta E_c + \Delta E_p</span></div>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Universo aislado</div>
+          <p class="t-text">Como ΔU<sub>U</sub> = 0 y ΔV<sub>U</sub> = 0:</p>
+          <div class="t-eq"><span class="t-eq-cap">Exergía del universo</span><span class="katex-eq">\Delta X_U = -T_0 \cdot \Delta S_U \leq 0</span></div>
+          <p class="t-text">Como ΔS<sub>U</sub> ≥ 0, siempre <strong>ΔX<sub>U</sub> ≤ 0</strong>: <em>en todo proceso real se destruye exergía</em>.</p>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Exergía del calor de una fuente a T<sub>F</sub></div>
+          <p class="t-text">Si se intercambia un calor Q con una fuente a temperatura T<sub>F</sub>, la exergía asociada al calor es la fracción que un Carnot operando entre T<sub>F</sub> y T<sub>0</sub> podría convertir en trabajo:</p>
+          <div class="t-eq"><span class="katex-eq">X_Q = \left(1 - \frac{T_0}{T_F}\right) \cdot Q</span></div>
+          <p class="t-text">Si T<sub>F</sub> &gt; T<sub>0</sub> el calor tiene exergía positiva; si T<sub>F</sub> = T<sub>0</sub>, exergía nula; si T<sub>F</sub> &lt; T<sub>0</sub>, también puede tener exergía (capacidad de absorber calor). El <strong>trabajo es exergía pura</strong>: X<sub>W</sub> = W.</p>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Destrucción y rendimiento</div>
+          <p class="t-text">La <strong>destrucción de exergía</strong> es <span class="formula-inline">|ΔX<sub>U</sub>|</span>. El <strong>rendimiento exergético</strong> de un proceso compara la exergía ganada contra la perdida:</p>
+          <div class="t-eq"><span class="katex-eq">\eta_X = \frac{\sum \Delta X_{(+)}}{\sum |\Delta X_{(-)}|}</span></div>
+        </div>
+
+        <div class="t-callout info">
+          <div class="t-callout-h">💡 El "zoom in" sobre un equipo</div>
+          <div class="t-callout-text">Para calcular la destrucción de exergía de <strong>un equipo en particular</strong> (turbina, compresor), se redefine el universo como ese equipo: el sistema es el fluido que pasa por él, el medio es quien recibe (turbina) o entrega (compresor) el trabajo. Siempre vale: <span class="formula-inline">ΔX<sub>U</sub> = −T<sub>0</sub>·ΔS<sub>U</sub></span>.</div>
+        </div>
+
+        <div class="t-callout warn">
+          <div class="t-callout-h">⚠ El trabajo nunca "se libera al ambiente"</div>
+          <div class="t-callout-text">Es un error pensar que el W de una turbina se pierde como sí lo hace el calor. <strong>Siempre hay un receptor del trabajo</strong> (un generador, un cilindro-pistón). No se calcula la "exergía del trabajo" sino la <strong>variación de exergía de quien lo recibe o lo entrega</strong>.</div>
+        </div>
+
+        <div class="t-related">
+          <div class="t-related-h">Consultas relacionadas</div>
+          <div class="t-related-pills">
+            <a class="t-pill" data-jump="21">#21 · Universo del compresor</a>
+            <a class="t-pill" data-jump="22">#22 · Receptor del trabajo</a>
+            <a class="t-pill" data-jump="23">#23 · Zoom sobre la turbina</a>
+          </div>
+        </div>
+
+      </div>
+    </article>
+
+    <!-- Ciclos / Máquinas -->
+    <article class="theory-card" id="th-cic">
+      <div class="theory-card-h">
+        <div class="theory-icon cic">⟳</div>
+        <div>
+          <div class="theory-title">Máquinas térmicas y frigoríficas</div>
+          <div class="theory-meta">Eficiencia isoentrópica · turbinas · bombas · compresores</div>
+        </div>
+      </div>
+      <div class="theory-body">
+
+        <div class="t-section">
+          <div class="t-section-h">Máquinas térmicas (MT)</div>
+          <p class="t-text">Convierten calor en trabajo operando entre dos fuentes a distinta temperatura. Reciben Q<sub>H</sub> de la fuente caliente, ceden Q<sub>L</sub> a la fría y producen W = Q<sub>H</sub> − Q<sub>L</sub>. Su rendimiento es <span class="formula-inline">η = W/Q<sub>H</sub></span>, acotado por η<sub>Carnot</sub>.</p>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Máquinas frigoríficas (MF) y bombas de calor</div>
+          <p class="t-text">Operan al revés: reciben trabajo para extraer Q<sub>L</sub> de un foco frío y entregar Q<sub>H</sub> a uno caliente. Se caracterizan por su <em>coeficiente de performance</em> (COP), no por η.</p>
+        </div>
+
+        <div class="t-section">
+          <div class="t-section-h">Rendimiento isoentrópico</div>
+          <p class="t-text">Compara la performance real de un equipo adiabático con la del proceso ideal (adiabático reversible). Para una turbina con vapor de agua:</p>
+          <div class="t-eq"><span class="katex-eq">\eta_{iso, T} = \frac{h_e - h_{s,real}}{h_e - h_{s,ideal}}</span></div>
+          <p class="t-text">Para una bomba o compresor (que reciben trabajo):</p>
+          <div class="t-eq"><span class="katex-eq">\eta_{iso, B/C} = \frac{h_{s,ideal} - h_e}{h_{s,real} - h_e}</span></div>
+          <p class="t-text">El estado de salida ideal se ubica con: <strong>misma presión de salida</strong> + <strong>entropía igual a la de entrada</strong> (s<sub>s,ideal</sub> = s<sub>e</sub>). Con esos dos datos se entra a la tabla y se obtiene h<sub>s,ideal</sub>.</p>
+        </div>
+
+        <div class="t-callout">
+          <div class="t-callout-h">✕ Falla conceptual grave</div>
+          <div class="t-callout-text">Las relaciones <span class="formula-inline">ΔH = Cp·ΔT</span> y <span class="formula-inline">ΔU = Cv·ΔT</span> sólo son válidas para <strong>gases ideales</strong>. <em>El vapor de agua no es gas ideal</em>: para él se usan tablas. Confundirlo es uno de los errores conceptuales que más se repiten en la cursada.</div>
+        </div>
+
+        <div class="t-related">
+          <div class="t-related-h">Consultas relacionadas</div>
+          <div class="t-related-pills">
+            <a class="t-pill" data-jump="16">#16 · Bomba isoentrópica</a>
+            <a class="t-pill" data-jump="17">#17 · Vapor ≠ gas ideal</a>
+            <a class="t-pill" data-jump="18">#18 · η iso turbina</a>
+            <a class="t-pill" data-jump="19">#19 · Equilibrio del pistón</a>
+            <a class="t-pill" data-jump="20">#20 · MT y MF en el parcial</a>
+          </div>
+        </div>
+
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ═══════════════ DIAGRAMAS ═══════════════ -->
+<section class="panel" id="panel-diagramas" role="tabpanel">
+  <h2 class="panel-h">Diagramas <em>interactivos</em></h2>
+  <p class="panel-sub">Tocá los controles para resaltar cada proceso o estado.</p>
+
+  <div class="diag-grid">
+
+    <!-- ── Convención de signos ── -->
+    <div class="diag-card">
+      <div class="diag-h"><div><div class="diag-title">Convención de signos · 1° principio</div><div class="diag-desc">Cuándo Q y W son positivos o negativos al aplicar ΔU = Q − W.</div></div></div>
+      <div class="diag-svg-wrap"><svg viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg" id="svgSign">
+        <defs>
+          <marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/></marker>
+        </defs>
+        <rect x="225" y="80" width="150" height="120" rx="14" fill="var(--bg-3)" stroke="var(--a)" stroke-width="2"/>
+        <text x="300" y="135" text-anchor="middle" fill="var(--t-1)" font-family="Fraunces" font-size="20" font-weight="500">SISTEMA</text>
+        <text x="300" y="158" text-anchor="middle" fill="var(--t-3)" font-family="Inter" font-size="13">ΔU = Q − W</text>
+        <line x1="80" y1="115" x2="220" y2="115" stroke="#4ade80" stroke-width="2.5" marker-end="url(#ar1)" color="#4ade80"/>
+        <text x="80" y="100" fill="#4ade80" font-family="Inter" font-size="13" font-weight="600">Q &gt; 0 (entra)</text>
+        <text x="80" y="138" fill="var(--t-3)" font-family="JetBrains Mono" font-size="10">calor recibido</text>
+        <line x1="380" y1="115" x2="520" y2="115" stroke="#60a5fa" stroke-width="2.5" marker-end="url(#ar1)" color="#60a5fa"/>
+        <text x="450" y="100" text-anchor="middle" fill="#60a5fa" font-family="Inter" font-size="13" font-weight="600">W &gt; 0 (sale)</text>
+        <text x="450" y="138" text-anchor="middle" fill="var(--t-3)" font-family="JetBrains Mono" font-size="10">trabajo realizado</text>
+        <line x1="220" y1="170" x2="80" y2="170" stroke="#f87171" stroke-width="2.5" marker-end="url(#ar1)" color="#f87171"/>
+        <text x="80" y="190" fill="#f87171" font-family="Inter" font-size="13" font-weight="600">Q &lt; 0 (sale)</text>
+        <text x="80" y="208" fill="var(--t-3)" font-family="JetBrains Mono" font-size="10">calor cedido</text>
+        <line x1="520" y1="170" x2="380" y2="170" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#ar1)" color="#fbbf24"/>
+        <text x="450" y="190" text-anchor="middle" fill="#fbbf24" font-family="Inter" font-size="13" font-weight="600">W &lt; 0 (entra)</text>
+        <text x="450" y="208" text-anchor="middle" fill="var(--t-3)" font-family="JetBrains Mono" font-size="10">trabajo recibido</text>
+        <text x="300" y="260" text-anchor="middle" fill="var(--t-3)" font-family="Inter" font-size="11">Las flechas marcan <tspan fill="var(--t-1)" font-weight="500">la dirección física</tspan> del flujo. El signo se asigna respecto del sistema.</text>
+      </svg></div>
+      <div class="diag-explainer">
+        Para un <strong>sistema cerrado</strong>, Q es <em>positivo</em> cuando entra al sistema y <em>negativo</em> cuando sale. W es <em>positivo</em> cuando lo realiza el sistema (sale) y <em>negativo</em> cuando se lo realizan (entra). Si te confundís el signo, ΔU te queda al revés: ¡siempre revisá las flechas físicas!
+      </div>
+    </div>
+
+    <!-- ── Ciclo de Carnot en T-s ── -->
+    <div class="diag-card">
+      <div class="diag-h"><div><div class="diag-title">Ciclo de Carnot · diagrama T-s</div><div class="diag-desc">Cuatro procesos reversibles formando un rectángulo en T-s.</div></div></div>
+      <div class="diag-controls">
+        <button class="diag-toggle active" data-color="amber" data-step="all">Ciclo completo</button>
+        <button class="diag-toggle" data-color="red"    data-step="12">1→2 · isotérm. T<sub>H</sub></button>
+        <button class="diag-toggle" data-color="purple" data-step="23">2→3 · adiab. rev.</button>
+        <button class="diag-toggle" data-color="blue"   data-step="34">3→4 · isotérm. T<sub>L</sub></button>
+        <button class="diag-toggle" data-color="green"  data-step="41">4→1 · adiab. rev.</button>
+      </div>
+      <div class="diag-svg-wrap"><svg viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg" id="svgCarnot">
+        <g class="svg-grid">
+          <line x1="120" y1="40" x2="120" y2="310"/><line x1="220" y1="40" x2="220" y2="310"/>
+          <line x1="320" y1="40" x2="320" y2="310"/><line x1="420" y1="40" x2="420" y2="310"/>
+          <line x1="80" y1="100" x2="540" y2="100"/><line x1="80" y1="160" x2="540" y2="160"/>
+          <line x1="80" y1="220" x2="540" y2="220"/>
+        </g>
+        <line class="svg-axis" x1="80" y1="310" x2="540" y2="310"/>
+        <line class="svg-axis" x1="80" y1="40"  x2="80"  y2="310"/>
+        <text class="svg-label-axis" x="544" y="328">s</text>
+        <text class="svg-label-axis" x="60" y="50">T</text>
+        <rect class="svg-area" x="160" y="100" width="280" height="120" fill="var(--a-d)" id="netWorkArea"/>
+        <text x="300" y="170" text-anchor="middle" fill="var(--a)" font-family="Fraunces" font-size="14" font-style="italic" id="netWorkLabel">W neto</text>
+        <line x1="80" y1="100" x2="160" y2="100" stroke="var(--t-3)" stroke-dasharray="4 2" stroke-width="0.8"/>
+        <line x1="80" y1="220" x2="160" y2="220" stroke="var(--t-3)" stroke-dasharray="4 2" stroke-width="0.8"/>
+        <text x="68" y="105" text-anchor="end" class="svg-label-axis">T_H</text>
+        <text x="68" y="225" text-anchor="end" class="svg-label-axis">T_L</text>
+        <line class="svg-curve" data-step="12" x1="160" y1="100" x2="440" y2="100" stroke="#f87171"/>
+        <text x="290" y="115" class="svg-label-proc" text-anchor="middle" fill="#f87171" data-step="12">1→2 · expansión isotérmica · Q_H entra</text>
+        <line class="svg-curve" data-step="23" x1="440" y1="100" x2="440" y2="220" stroke="#c084f5"/>
+        <text x="450" y="160" class="svg-label-proc" fill="#c084f5" data-step="23">2→3</text>
+        <line class="svg-curve" data-step="34" x1="440" y1="220" x2="160" y2="220" stroke="#60a5fa"/>
+        <text x="295" y="240" class="svg-label-proc" text-anchor="middle" fill="#60a5fa" data-step="34">3→4 · compresión isotérmica · Q_L sale</text>
+        <line class="svg-curve" data-step="41" x1="160" y1="220" x2="160" y2="100" stroke="#4ade80"/>
+        <text x="138" y="160" text-anchor="end" class="svg-label-proc" fill="#4ade80" data-step="41">4→1</text>
+        <circle cx="160" cy="100" r="5" class="svg-pt"/><text x="148" y="93" class="svg-label-pt">1</text>
+        <circle cx="440" cy="100" r="5" class="svg-pt"/><text x="448" y="93" class="svg-label-pt">2</text>
+        <circle cx="440" cy="220" r="5" class="svg-pt"/><text x="448" y="234" class="svg-label-pt">3</text>
+        <circle cx="160" cy="220" r="5" class="svg-pt"/><text x="148" y="234" class="svg-label-pt">4</text>
+      </svg></div>
+      <div class="diag-explainer" id="carnotExpl">
+        El <strong>área del rectángulo</strong> en T-s es el trabajo neto del ciclo. La eficiencia es <span class="formula-inline">η = 1 − T<sub>L</sub>/T<sub>H</sub></span>: depende solo de las temperaturas absolutas de los focos.
+      </div>
+    </div>
+
+    <!-- ── Real vs ideal en una turbina ── -->
+    <div class="diag-card">
+      <div class="diag-h"><div><div class="diag-title">Expansión real vs. ideal · turbina</div><div class="diag-desc">Cómo se ubica el estado ideal y por qué se usa para el rendimiento isoentrópico.</div></div></div>
+      <div class="diag-svg-wrap"><svg viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg" id="svgIso">
+        <g class="svg-grid">
+          <line x1="80" y1="100" x2="540" y2="100"/><line x1="80" y1="160" x2="540" y2="160"/>
+          <line x1="80" y1="220" x2="540" y2="220"/>
+        </g>
+        <line class="svg-axis" x1="80" y1="310" x2="540" y2="310"/>
+        <line class="svg-axis" x1="80" y1="40"  x2="80"  y2="310"/>
+        <text class="svg-label-axis" x="544" y="328">s</text>
+        <text class="svg-label-axis" x="60" y="50">T</text>
+        <line x1="120" y1="120" x2="500" y2="100" stroke="var(--t-3)" stroke-dasharray="2 2" stroke-width="0.8"/>
+        <line x1="120" y1="240" x2="500" y2="220" stroke="var(--t-3)" stroke-dasharray="2 2" stroke-width="0.8"/>
+        <text x="510" y="103" class="svg-label-axis" fill="var(--t-3)">P_alta</text>
+        <text x="510" y="223" class="svg-label-axis" fill="var(--t-3)">P_baja</text>
+        <circle cx="220" cy="115" r="6" class="svg-pt"/><text x="208" y="108" class="svg-label-pt">e</text>
+        <line x1="220" y1="115" x2="220" y2="232" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="6 3"/>
+        <circle cx="220" cy="232" r="6" fill="#4ade80" stroke="var(--bg-1)" stroke-width="1.5"/>
+        <text x="208" y="252" class="svg-label-pt" fill="#4ade80">s'</text>
+        <line x1="220" y1="115" x2="380" y2="225" stroke="#f87171" stroke-width="2.5"/>
+        <circle cx="380" cy="225" r="6" fill="#f87171" stroke="var(--bg-1)" stroke-width="1.5"/>
+        <text x="392" y="225" class="svg-label-pt" fill="#f87171">s</text>
+        <line x1="220" y1="270" x2="380" y2="270" stroke="var(--a)" stroke-width="1.2" marker-end="url(#ar1)" color="var(--a)"/>
+        <line x1="220" y1="265" x2="220" y2="275" stroke="var(--a)" stroke-width="1.2"/>
+        <text x="300" y="288" text-anchor="middle" class="svg-label-axis" fill="var(--a)">Δs &gt; 0 (irreversibilidad)</text>
+        <text x="155" y="115" text-anchor="end" class="svg-label-axis" fill="#4ade80">ideal · isoentrópica</text>
+        <text x="450" y="180" class="svg-label-axis" fill="#f87171">real · irreversible</text>
+      </svg></div>
+      <div class="diag-explainer">
+        La salida ideal <strong>s'</strong> está sobre la misma vertical que la entrada (s<sub>s,ideal</sub> = s<sub>e</sub>) y a la presión de salida real. Conociendo P y s, h<sub>s,ideal</sub> sale de tabla. El rendimiento isoentrópico mide cuánto se aleja el proceso real del ideal: <span class="formula-inline">η<sub>iso</sub> = (h<sub>e</sub> − h<sub>s</sub>) / (h<sub>e</sub> − h<sub>s,ideal</sub>)</span>.
+      </div>
+    </div>
+
+    <!-- ── Campana de saturación · regiones (CORREGIDO) ── -->
+    <div class="diag-card">
+      <div class="diag-h"><div><div class="diag-title">Campana de saturación · regiones de estado</div><div class="diag-desc">Tocá un botón para ver dónde cae cada región y dónde están las líneas de saturación.</div></div></div>
+      <div class="diag-controls">
+        <button class="diag-toggle active" data-color="blue"   data-region="liq-sub">Líquido subenfriado</button>
+        <button class="diag-toggle" data-color="teal"   data-region="liq-sat">Líquido saturado</button>
+        <button class="diag-toggle" data-color="purple" data-region="mix">Mezcla L+V</button>
+        <button class="diag-toggle" data-color="amber"  data-region="vap-sat">Vapor saturado</button>
+        <button class="diag-toggle" data-color="red"    data-region="vap-sob">Vapor sobrecalentado</button>
+      </div>
+      <div class="diag-svg-wrap"><svg viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg" id="svgSat">
+        <line class="svg-axis" x1="80" y1="310" x2="540" y2="310"/>
+        <line class="svg-axis" x1="80" y1="40"  x2="80"  y2="310"/>
+        <text class="svg-label-axis" x="544" y="328">v</text>
+        <text class="svg-label-axis" x="60" y="50">P</text>
+
+        <!-- Campana -->
+        <path d="M 130 305 Q 200 80 280 80 Q 360 80 470 305" fill="rgba(192,132,245,0.06)" stroke="#c084f5" stroke-width="1.5"/>
+        <text x="280" y="68" text-anchor="middle" fill="#c084f5" font-family="Fraunces" font-size="13" font-style="italic">punto crítico</text>
+        <circle cx="280" cy="80" r="4" fill="#c084f5"/>
+
+        <!-- Líneas vf y vg con flechas indicativas -->
+        <line x1="198" y1="143" x2="198" y2="335" stroke="#5fd0c4" stroke-dasharray="3 3" stroke-width="0.8" opacity="0.6"/>
+        <text x="198" y="350" text-anchor="middle" fill="#5fd0c4" font-family="JetBrains Mono" font-size="11">v_f</text>
+        <line x1="413" y1="200" x2="413" y2="335" stroke="#fbbf24" stroke-dasharray="3 3" stroke-width="0.8" opacity="0.6"/>
+        <text x="413" y="350" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="11">v_g</text>
+
+        <!-- Etiquetas de regiones -->
+        <text x="105" y="170" fill="#60a5fa" font-family="Inter" font-size="11" font-weight="500">líquido</text>
+        <text x="105" y="184" fill="#60a5fa" font-family="Inter" font-size="11" font-weight="500">subenfriado</text>
+        <text x="305" y="200" text-anchor="middle" fill="#c084f5" font-family="Inter" font-size="12" font-weight="500">mezcla L+V</text>
+        <text x="305" y="218" text-anchor="middle" fill="#c084f5" font-family="JetBrains Mono" font-size="10" opacity="0.7">v_f &lt; v &lt; v_g</text>
+        <text x="500" y="170" fill="#f87171" font-family="Inter" font-size="11" font-weight="500">vapor</text>
+        <text x="500" y="184" fill="#f87171" font-family="Inter" font-size="11" font-weight="500">sobrecalentado</text>
+
+        <!-- Etiquetas sobre las curvas de saturación -->
+        <text x="155" y="148" fill="#5fd0c4" font-family="Inter" font-size="11" font-weight="500" font-style="italic" transform="rotate(-72 155 148)">líquido sat.</text>
+        <text x="445" y="148" fill="#fbbf24" font-family="Inter" font-size="11" font-weight="500" font-style="italic" transform="rotate(72 445 148)">vapor sat.</text>
+
+        <!-- Indicador móvil -->
+        <circle id="satPoint" cx="140" cy="200" r="9" fill="var(--a)" stroke="var(--bg-1)" stroke-width="2" style="filter: drop-shadow(0 0 6px rgba(240,132,61,0.6))"/>
+
+        <text x="300" y="346" text-anchor="middle" fill="var(--t-3)" font-family="Inter" font-size="11">Las curvas en celeste y ámbar son las líneas de líquido saturado y vapor saturado.</text>
+      </svg></div>
+      <div class="diag-explainer" id="satExpl">
+        En <strong>líquido subenfriado</strong> el fluido está completamente en fase líquida (v &lt; v<sub>f</sub>). Su temperatura es menor a la de saturación correspondiente a su presión.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════ CALCULADORAS ═══════════════ -->
+<section class="panel" id="panel-calc" role="tabpanel">
+  <h2 class="panel-h">Calculadoras <em>termodinámicas</em></h2>
+  <p class="panel-sub">Herramientas para verificar resultados de las consultas más frecuentes.</p>
+
+  <div class="calc-grid">
+
+    <!-- Carnot -->
+    <div class="calc-card">
+      <div class="calc-title">Rendimiento del ciclo de Carnot</div>
+      <div class="calc-formula">η = 1 − T_L / T_H</div>
+      <div class="calc-row">
+        <div class="calc-input-group">
+          <label>Temperatura del foco caliente (T<sub>H</sub>)</label>
+          <div class="calc-input-wrap">
+            <input type="number" class="calc-input" id="tHC" value="600" step="any">
+            <span class="calc-unit">K</span>
+          </div>
+        </div>
+        <div class="calc-input-group">
+          <label>Temperatura del foco frío (T<sub>L</sub>)</label>
+          <div class="calc-input-wrap">
+            <input type="number" class="calc-input" id="tLC" value="300" step="any">
+            <span class="calc-unit">K</span>
+          </div>
+        </div>
+      </div>
+      <div class="calc-result">
+        <div class="calc-result-label">Rendimiento</div>
+        <div class="calc-result-val" id="carnotOut">0,500<span class="calc-result-unit"> = 50,0 %</span></div>
+      </div>
+      <div class="calc-warn" id="carnotWarn"></div>
+      <div class="calc-extra" id="carnotExtra">η_máx teórico para esos focos · ningún ciclo real puede superarlo</div>
+    </div>
+
+    <!-- Identificador de estado -->
+    <div class="calc-card">
+      <div class="calc-title">Identificador de estado · sustancia bifásica</div>
+      <div class="calc-formula">comparar v con v_f y v_g</div>
+      <div class="calc-row">
+        <div class="calc-input-group">
+          <label>v (volumen específico)</label>
+          <div class="calc-input-wrap"><input type="number" class="calc-input" id="vS" value="0.05" step="any"><span class="calc-unit">m³/kg</span></div>
+        </div>
+        <div class="calc-input-group">
+          <label>v_f (saturación líquida)</label>
+          <div class="calc-input-wrap"><input type="number" class="calc-input" id="vfS" value="0.001" step="any"><span class="calc-unit">m³/kg</span></div>
+        </div>
+      </div>
+      <div class="calc-row">
+        <div class="calc-input-group">
+          <label>v_g (saturación vapor)</label>
+          <div class="calc-input-wrap"><input type="number" class="calc-input" id="vgS" value="0.1" step="any"><span class="calc-unit">m³/kg</span></div>
+        </div>
+        <div class="calc-input-group" style="visibility:hidden">
+          <label>spacer</label>
+          <div class="calc-input-wrap"><input type="number" class="calc-input"></div>
+        </div>
+      </div>
+      <div class="calc-result">
+        <div class="calc-result-label" id="stateLab">Estado</div>
+        <div class="calc-result-val" id="stateOut">Mezcla líquido-vapor</div>
+      </div>
+      <div class="calc-extra" id="stateExtra">x = 0,4949</div>
+    </div>
+
+    <!-- Interpolación lineal -->
+    <div class="calc-card">
+      <div class="calc-title">Interpolación lineal en tablas</div>
+      <div class="calc-formula">y = y₁ + (y₂ − y₁) · (x − x₁) / (x₂ − x₁)</div>
+      <div class="calc-row">
+        <div class="calc-input-group">
+          <label>x₁ · valor inferior conocido</label>
+          <div class="calc-input-wrap"><input type="number" class="calc-input" id="x1L" value="160" step="any"><span class="calc-unit">°C / K</span></div>
+        </div>
+        <div class="calc-input-group">
+          <label>y₁ · propiedad en x₁</label>
+          <div class="calc-input-wrap"><input type="number" class="calc-input" id="y1L" value="2769.1" step="any"><span class="calc-unit">unidad</span></div>
+        </div>
+      </div>
+      <div class="calc-row">
+        <div class="calc-input-group">
+          <label>x₂ · valor superior conocido</label>
+          <div class="calc-input-wrap"><input type="number" class="calc-input" id="x2L" value="200" step="any"><span class="calc-unit">°C / K</span></div>
+        </div>
+        <div class="calc-input-group">
+          <label>y₂ · propiedad en x₂</label>
+          <div class="calc-input-wrap"><input type="number" class="calc-input" id="y2L" value="2871.1" step="any"><span class="calc-unit">unidad</span></div>
+        </div>
+      </div>
+      <div class="calc-row">
+        <div class="calc-input-group">
+          <label>x · valor a interpolar</label>
+          <div class="calc-input-wrap"><input type="number" class="calc-input" id="xT" value="180" step="any"><span class="calc-unit">°C / K</span></div>
+        </div>
+        <div class="calc-input-group" style="visibility:hidden">
+          <label>spacer</label>
+          <div class="calc-input-wrap"><input type="number" class="calc-input"></div>
+        </div>
+      </div>
+      <div class="calc-result">
+        <div class="calc-result-label">Valor interpolado</div>
+        <div class="calc-result-val" id="lerpOut">2820,10</div>
+      </div>
+      <div class="calc-extra" id="lerpExtra">Posición proporcional: 50,0%</div>
+    </div>
+
+  </div>
+</section>
+<!-- ═══════════════ SIMULADOR ═══════════════ -->
+<section class="panel" id="panel-simulador" role="tabpanel">
+  <h2 class="panel-h">Simulador <em>de máquina térmica</em> + exergía</h2>
+  <p class="panel-sub">Configurá las temperaturas de las fuentes, el calor entregado y el trabajo extraído. El cálculo de exergía se actualiza en tiempo real según el punto muerto que elijas.</p>
+
+  <div class="sim-grid">
+
+    <!-- ─── CANVAS (SVG) ─── -->
+    <div class="sim-canvas">
+      <svg viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg" id="svgSim">
+        <defs>
+          <marker id="simAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+          </marker>
+          <linearGradient id="hotGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#f87171" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="#f87171" stop-opacity="0.18"/>
+          </linearGradient>
+          <linearGradient id="coldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.4"/>
+          </linearGradient>
+          <linearGradient id="mtGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.5"/>
+            <stop offset="100%" stop-color="#f0843d" stop-opacity="0.3"/>
+          </linearGradient>
+          <linearGradient id="mfGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.5"/>
+            <stop offset="100%" stop-color="#c084f5" stop-opacity="0.3"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Fuente caliente -->
+        <rect x="140" y="30" width="320" height="80" rx="12" fill="url(#hotGrad)" stroke="#f87171" stroke-width="1.8" id="rectTop"/>
+        <text x="300" y="62" text-anchor="middle" fill="#f87171" font-family="Fraunces" font-size="15" font-weight="500" id="lblTopName">FUENTE CALIENTE</text>
+        <text x="300" y="84" text-anchor="middle" fill="var(--t-1)" font-family="JetBrains Mono" font-size="13" id="lblTH">T_H = 600 K</text>
+        <text x="300" y="100" text-anchor="middle" fill="var(--t-3)" font-family="JetBrains Mono" font-size="11" id="lblQH">Q_H entrega 1000 kJ</text>
+
+        <!-- Flecha Q_H bajando (grosor proporcional) -->
+        <line id="arrowQH" x1="300" y1="115" x2="300" y2="195" stroke="#f87171" stroke-width="6" marker-end="url(#simAr)" color="#f87171"/>
+        <text x="320" y="160" fill="#f87171" font-family="JetBrains Mono" font-size="12" font-weight="500" id="lblQHval">Q_H</text>
+
+        <!-- Punto muerto T_0 (línea horizontal punteada) -->
+        <line id="t0line" x1="60" y1="170" x2="540" y2="170" stroke="var(--t-3)" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+        <text x="50" y="174" text-anchor="end" fill="var(--t-3)" font-family="JetBrains Mono" font-size="10" id="lblT0">T_0 = 298 K</text>
+        <text x="550" y="174" fill="var(--t-3)" font-family="JetBrains Mono" font-size="10" id="lblP0">P_0 = 101 kPa</text>
+
+        <!-- Máquina térmica -->
+        <circle cx="300" cy="245" r="50" fill="url(#mtGrad)" stroke="#fbbf24" stroke-width="2" id="circMT"/>
+        <text x="300" y="240" text-anchor="middle" fill="#fbbf24" font-family="Fraunces" font-size="14" font-weight="500" id="lblMTname">MT</text>
+        <text x="300" y="258" text-anchor="middle" fill="var(--t-1)" font-family="JetBrains Mono" font-size="11" id="lblEta">η = 40,0%</text>
+
+        <!-- Flecha W (saliendo lateralmente) -->
+        <line id="arrowW" x1="350" y1="245" x2="490" y2="245" stroke="#4ade80" stroke-width="5" marker-end="url(#simAr)" color="#4ade80"/>
+        <text x="420" y="232" text-anchor="middle" fill="#4ade80" font-family="JetBrains Mono" font-size="12" font-weight="500" id="lblWval">W</text>
+
+        <!-- Receptor/fuente del trabajo -->
+        <rect x="490" y="218" width="70" height="54" rx="8" fill="rgba(74,222,128,0.18)" stroke="#4ade80" stroke-width="1.5" id="rectW"/>
+        <text x="525" y="240" text-anchor="middle" fill="#4ade80" font-family="Inter" font-size="9" font-weight="500" id="lblWrole">RECEPTOR</text>
+        <text x="525" y="258" text-anchor="middle" fill="var(--t-1)" font-family="JetBrains Mono" font-size="11" id="lblW">400 kJ</text>
+
+        <!-- Flecha Q_L bajando (grosor proporcional) -->
+        <line id="arrowQL" x1="300" y1="295" x2="300" y2="375" stroke="#60a5fa" stroke-width="5" marker-end="url(#simAr)" color="#60a5fa"/>
+        <text x="320" y="340" fill="#60a5fa" font-family="JetBrains Mono" font-size="12" font-weight="500" id="lblQLval">Q_L</text>
+
+        <!-- Fuente fría -->
+        <rect x="140" y="380" width="320" height="80" rx="12" fill="url(#coldGrad)" stroke="#60a5fa" stroke-width="1.8" id="rectBot"/>
+        <text x="300" y="412" text-anchor="middle" fill="#60a5fa" font-family="Fraunces" font-size="15" font-weight="500" id="lblBotName">FUENTE FRÍA</text>
+        <text x="300" y="434" text-anchor="middle" fill="var(--t-1)" font-family="JetBrains Mono" font-size="13" id="lblTL">T_L = 300 K</text>
+        <text x="300" y="450" text-anchor="middle" fill="var(--t-3)" font-family="JetBrains Mono" font-size="11" id="lblQL">Q_L recibe 600 kJ</text>
+
+        <!-- Indicadores de exergía a la izquierda -->
+        <g id="exergyMarkers">
+          <text x="80" y="74" fill="var(--t-3)" font-family="JetBrains Mono" font-size="9" text-anchor="middle">ΔX_FH</text>
+          <text x="80" y="88" fill="#f87171" font-family="JetBrains Mono" font-size="11" font-weight="500" text-anchor="middle" id="exFH">−500</text>
+          <text x="80" y="245" fill="var(--t-3)" font-family="JetBrains Mono" font-size="9" text-anchor="middle">ΔX_W</text>
+          <text x="80" y="259" fill="#4ade80" font-family="JetBrains Mono" font-size="11" font-weight="500" text-anchor="middle" id="exW">+400</text>
+          <text x="80" y="424" fill="var(--t-3)" font-family="JetBrains Mono" font-size="9" text-anchor="middle">ΔX_FL</text>
+          <text x="80" y="438" fill="#60a5fa" font-family="JetBrains Mono" font-size="11" font-weight="500" text-anchor="middle" id="exFL">+4</text>
+        </g>
+      </svg>
+
+      <div class="sim-status" id="simStatus">
+        <svg id="simStatusIcon" class="sim-status-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;flex-shrink:0;min-width:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span id="simStatusText">Configurá los parámetros para empezar</span>
+      </div>
+    </div>
+
+    <!-- ─── CONTROLS ─── -->
+    <div>
+      <div class="sim-controls">
+
+        <!-- Modo -->
+        <div class="sim-section">
+          <div class="sim-section-h">Modo de operación</div>
+          <div class="sim-mode">
+            <button class="sim-mode-btn active" data-mode="real">Real (defino W)</button>
+            <button class="sim-mode-btn" data-mode="carnot">Carnot (W = η_C · Q_H)</button>
+          </div>
+        </div>
+
+        <!-- Fuente caliente -->
+        <div class="sim-section">
+          <div class="sim-section-h" id="secHotLabel">Fuente caliente</div>
+          <div class="sim-input-group">
+            <div class="sim-input-row">
+              <span class="sim-input-label">T<sub>H</sub><span class="desc" id="descTH">temperatura</span></span>
+              <input type="number" class="sim-input" id="inTH" value="600" min="300" max="2000" step="10">
+              <span class="sim-input-unit">K</span>
+            </div>
+            <input type="range" class="sim-slider" id="slTH" value="600" min="300" max="2000" step="10">
+          </div>
+          <div class="sim-input-group">
+            <div class="sim-input-row">
+              <span class="sim-input-label">Q<sub>H</sub><span class="desc" id="descQH">calor entregado</span></span>
+              <input type="number" class="sim-input" id="inQH" value="1000" min="100" max="10000" step="50">
+              <span class="sim-input-unit">kJ</span>
+            </div>
+            <input type="range" class="sim-slider" id="slQH" value="1000" min="100" max="10000" step="50">
+          </div>
+          <div style="display:flex;gap:4px;padding:3px;background:var(--bg-1);border:1px solid var(--b-1);border-radius:8px;margin-top:6px" id="qLockRow">
+            <button class="sim-mode-btn active" data-qlock="qh" style="font-size:11px;padding:5px 10px">Fijar Q<sub>H</sub></button>
+            <button class="sim-mode-btn" data-qlock="ql" style="font-size:11px;padding:5px 10px">Fijar Q<sub>L</sub></button>
+          </div>
+        </div>
+
+        <!-- Fuente fría -->
+        <div class="sim-section">
+          <div class="sim-section-h" id="secColdLabel">Fuente fría</div>
+          <div class="sim-input-group">
+            <div class="sim-input-row">
+              <span class="sim-input-label">T<sub>L</sub><span class="desc">temperatura</span></span>
+              <input type="number" class="sim-input" id="inTL" value="300" min="100" max="2000" step="5">
+              <span class="sim-input-unit">K</span>
+            </div>
+            <input type="range" class="sim-slider" id="slTL" value="300" min="100" max="2000" step="5">
+          </div>
+          <div class="sim-input-group" id="qlGroup">
+            <div class="sim-input-row">
+              <span class="sim-input-label">Q<sub>L</sub><span class="desc" id="descQL">calor cedido</span></span>
+              <input type="number" class="sim-input" id="inQL" value="600" min="0" max="10000" step="50">
+              <span class="sim-input-unit">kJ</span>
+            </div>
+            <input type="range" class="sim-slider" id="slQL" value="600" min="0" max="10000" step="50">
+          </div>
+        </div>
+
+        <!-- Trabajo (en modo Real) -->
+        <div class="sim-section">
+          <div class="sim-section-h" id="secWLabel">Trabajo extraído por la MT</div>
+          <div class="sim-input-group">
+            <div class="sim-input-row">
+              <span class="sim-input-label">W<span class="desc" id="descW">a definir</span></span>
+              <input type="number" class="sim-input" id="inW" value="400" min="0" step="10">
+              <span class="sim-input-unit">kJ</span>
+            </div>
+            <input type="range" class="sim-slider" id="slW" value="400" min="0" max="10000" step="10">
+          </div>
+        </div>
+
+        <!-- Punto muerto -->
+        <div class="sim-section">
+          <div class="sim-section-h">Punto muerto · estado de referencia</div>
+          <div class="sim-input-group">
+            <div class="sim-input-row">
+              <span class="sim-input-label">T<sub>0</sub><span class="desc">temp. ambiente</span></span>
+              <input type="number" class="sim-input" id="inT0" value="298" min="200" max="500" step="1">
+              <span class="sim-input-unit">K</span>
+            </div>
+            <input type="range" class="sim-slider" id="slT0" value="298" min="200" max="500" step="1">
+          </div>
+          <div class="sim-input-group">
+            <div class="sim-input-row">
+              <span class="sim-input-label">P<sub>0</sub><span class="desc">presión ambiente</span></span>
+              <input type="number" class="sim-input" id="inP0" value="101.3" min="50" max="200" step="0.1">
+              <span class="sim-input-unit">kPa</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Resultados -->
+      <div class="sim-results">
+        <div class="sim-section-h" style="margin-bottom:14px">Resultados energéticos</div>
+        <div class="sim-result-grid">
+          <div class="sim-result-tile">
+            <div class="sim-result-label" id="lblResEtaReal">η real (W/Q_H)</div>
+            <div class="sim-result-val" id="resEtaReal">40,0<span class="unit">%</span></div>
+          </div>
+          <div class="sim-result-tile">
+            <div class="sim-result-label" id="lblResEtaCarnot">η Carnot (límite)</div>
+            <div class="sim-result-val" id="resEtaCarnot">50,0<span class="unit">%</span></div>
+          </div>
+          <div class="sim-result-tile">
+            <div class="sim-result-label" id="lblResQL">Q_L cedido</div>
+            <div class="sim-result-val" id="resQL">600<span class="unit">kJ</span></div>
+          </div>
+          <div class="sim-result-tile">
+            <div class="sim-result-label" id="lblResRatio">η real / η Carnot</div>
+            <div class="sim-result-val" id="resRatio">80<span class="unit">%</span></div>
+          </div>
+        </div>
+
+        <div class="sim-section-h" style="margin:22px 0 14px">Balance de exergía</div>
+
+        <div class="exergy-bars" id="exergyBars">
+          <div class="exergy-bar-row">
+            <span class="exergy-bar-label">ΔX fuente caliente</span>
+            <div class="exergy-bar-track"><div class="exergy-bar-zero"></div><div class="exergy-bar-fill neg" id="bFH" style="width:0;right:50%"></div></div>
+            <span class="exergy-bar-val" id="vFH">−</span>
+          </div>
+          <div class="exergy-bar-row">
+            <span class="exergy-bar-label">ΔX receptor de W</span>
+            <div class="exergy-bar-track"><div class="exergy-bar-zero"></div><div class="exergy-bar-fill pos" id="bW" style="width:0;left:50%"></div></div>
+            <span class="exergy-bar-val" id="vW">−</span>
+          </div>
+          <div class="exergy-bar-row">
+            <span class="exergy-bar-label">ΔX fuente fría</span>
+            <div class="exergy-bar-track"><div class="exergy-bar-zero"></div><div class="exergy-bar-fill pos" id="bFL" style="width:0;left:50%"></div></div>
+            <span class="exergy-bar-val" id="vFL">−</span>
+          </div>
+        </div>
+
+        <div class="sim-result-grid" style="margin-top:18px">
+          <div class="sim-result-tile full">
+            <div class="sim-result-label">ΔX universo (suma)</div>
+            <div class="sim-result-val" id="resDXU">0<span class="unit">kJ</span></div>
+            <div class="sim-result-extra" id="resDXUextra">2° principio: ΔX_U ≤ 0</div>
+          </div>
+          <div class="sim-result-tile">
+            <div class="sim-result-label">Destrucción de exergía</div>
+            <div class="sim-result-val" id="resDestr">0<span class="unit">kJ</span></div>
+          </div>
+          <div class="sim-result-tile">
+            <div class="sim-result-label">Rendimiento exergético</div>
+            <div class="sim-result-val" id="resEtaX">100<span class="unit">%</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Notas didácticas -->
+  <div class="theory-card" style="margin-top:18px">
+    <div class="theory-body">
+      <div class="t-section">
+        <div class="t-section-h">Cómo se calcula la exergía de cada componente</div>
+        <ul class="t-list">
+          <li><strong>Fuente caliente</strong> (cede Q<sub>H</sub>): pierde exergía. <span class="formula-inline">ΔX<sub>FH</sub> = −(1 − T<sub>0</sub>/T<sub>H</sub>) · Q<sub>H</sub></span>. Cuanto más alta T<sub>H</sub> respecto de T<sub>0</sub>, más exergía pierde por cada kJ de calor entregado.</li>
+          <li><strong>Receptor del trabajo</strong> (recibe W): gana exergía pura. <span class="formula-inline">ΔX<sub>W</sub> = +W</span>. El trabajo es 100% exergía.</li>
+          <li><strong>Fuente fría</strong> (recibe Q<sub>L</sub>): el signo depende. Si T<sub>L</sub> &gt; T<sub>0</sub>, gana exergía positiva pequeña; si T<sub>L</sub> = T<sub>0</sub>, no gana nada (calor a temperatura ambiente, sin valor); si T<sub>L</sub> &lt; T<sub>0</sub>, pierde porque está más cerca del ambiente que antes.</li>
+        </ul>
+      </div>
+      <div class="t-callout info">
+        <div class="t-callout-h">💡 Cómo experimentar</div>
+        <div class="t-callout-text">Empezá moviendo <strong>T<sub>0</sub></strong>: cuando T<sub>0</sub> se acerca a T<sub>H</sub>, la fuente caliente pierde menos exergía (su capacidad de producir trabajo es menor). Probá modo <strong>Carnot</strong>: deberías ver ΔX<sub>U</sub> ≈ 0. Después pasá a <strong>Real</strong> y bajá W: vas a ver cómo aparece destrucción de exergía. Si subís W por encima del límite de Carnot, el sistema marca <strong>imposible</strong> (violaría el 2° principio). <strong>Modo MF:</strong> si ponés T<sub>L</sub> &gt; T<sub>H</sub> el simulador cambia automáticamente a máquina frigorífica — el trabajo W ahora entra al sistema para bombear calor del foco frío al caliente, y los resultados muestran COP en vez de rendimiento.</div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<footer>
+  <div>Hecho con <span class="heart">♥</span> para los alumnos</div>
+</footer>
+
+</div><!-- .app -->
+
+<!-- ═══════════════ KATEX ═══════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+//  DATA · 23 consultas
+// ═══════════════════════════════════════════════════════════════════
+const CONSULTAS = [
+  { n:1, cat:'tab', date:'19 mar 2026 · 10:36', sort:20260319103, q:"¿Cómo se interpola para el punto 4 de la guía? Los datos de vapor sobrecalentado a 180 °C no están en la tabla.", a:"Los datos de vapor sobrecalentado a 180 °C no figuran directamente en las tablas. Se interpola linealmente entre los valores disponibles (160 °C y 200 °C, o los que correspondan) para obtener las propiedades en ese estado intermedio.", by:'alu', byName:'Alumno del grupo' },
+  { n:2, cat:'tab', date:'19 mar 2026 · 10:43', sort:20260319104, q:"En el ejercicio 7, solo me dan presión y volumen específico. ¿Cómo sé en qué estado está el fluido?", a:"Hay que comparar el volumen específico dado con los valores de <strong>v<sub>f</sub></strong> (líquido saturado) y <strong>v<sub>g</sub></strong> (vapor saturado) a esa presión en la tabla. Si <strong>v<sub>f</sub> &lt; v &lt; v<sub>g</sub></strong>, el fluido es una mezcla líquido-vapor y se puede calcular el título <em>x</em> para determinar completamente el estado.", by:'alu', byName:'Alumno del grupo' },
+  { n:3, cat:'tab', date:'31 mar 2026 · 11:57', sort:20260331115, q:"¿Qué tablas de Cengel vamos a usar a lo largo de la materia? ¿Tengo que imprimir todo el PDF?", a:"Solo se van a utilizar las tablas de <strong>agua</strong> y <strong>refrigerante</strong>. No hace falta imprimir todo el PDF.", by:'doc', byName:'Tete (docente)' },
+  { n:4, cat:'1pp', date:'28 mar 2026 · 11:08', sort:20260328110, q:"En el primer principio para sistemas abiertos, la fórmula tiene un −(h<sub>e</sub>−h<sub>s</sub>). En el llenado de un tanque, como h<sub>e</sub> &gt; h<sub>s</sub>, el término queda negativo, y con Q=W=0 la variación de energía interna da negativa. ¿No debería aumentar?", a:"El error está en la interpretación del término: como es un <strong>delta</strong>, ΔH<sub>e–s</sub> = h<sub>s</sub> − h<sub>e</sub> (salida menos entrada), no al revés. Aplicando el 1° principio en régimen no estacionario con Q=W=0 queda <strong>ΔH<sub>e–s</sub> = −ΔU</strong>, lo que da variación de energía interna positiva — consistente con que el tanque se llena y su energía interna aumenta.", by:'doc', byName:'Tete (docente)' },
+  { n:5, cat:'1pp', date:'28 mar 2026 · 18:44', sort:20260328184, q:"En el ejercicio 3.5, ¿cómo se plantea el 1° principio en el inciso 1? El trabajo no me queda bien y no entiendo cómo sacar el calor en el inciso 2.", a:"El error frecuente es sacar el volumen específico <strong>afuera de la integral del trabajo</strong>, cuando en el proceso 1–2 el volumen varía (el pistón sube al expandirse el aire). El volumen no es constante y no puede sacarse de la integral. La resolución correcta aparece en los apuntes compartidos en el grupo.", by:'alu', byName:'Alumnos del grupo' },
+  { n:6, cat:'1pp', date:'4 abr 2026 · 16:10', sort:20260404161, q:"En el ejercicio del condensador con un río, puedo calcular el calor con el 1° principio, pero no entiendo cómo relacionarlo con la diferencia de temperatura del río.", a:"Es un <strong>intercambiador de calor</strong>: el calor que cede el vapor al condensarse es exactamente el que absorbe el agua del río. Como el agua es un líquido casi incompresible, se aplica: <strong>Q = ṁ<sub>río</sub> · c<sub>p,H₂O</sub> · ΔT</strong>. Es lo mismo que se vio al final de la clase de primer principio del viernes.", by:'doc', byName:'Tete (docente)' },
+  { n:7, cat:'1pp', date:'1 may 2026 · 13:09', sort:20260501130, q:"Para calcular el W<sub>pistón</sub>, ¿uso ΔV del cilindro completo (5 m³ – 0 m³) o solo 2 m³ como dice la respuesta del cuestionario?", a:"El ΔV del cilindro es <strong>5 m³ − 0 m³ = 5 m³</strong>. La respuesta del cuestionario con 2 m³ tenía un error; fue corregida por los docentes durante la misma conversación.", by:'doc', byName:'Juan F. Aquino (docente)' },
+  { n:8, cat:'ent', date:'17 abr 2026 · 17:14', sort:20260417171, q:"En un proceso adiabático reversible con <em>aire</em>, ¿qué tabla uso? Planteé s₁=s₂ pero tengo lío con las tablas. ¿Uso la A-17?", a:"El error fundamental fue tratar al <strong>aire como vapor sobrecalentado</strong>. El aire es un <strong>gas ideal</strong>: no se usan tablas, se aplican directamente las ecuaciones de gas ideal. Para un proceso isoentrópico (adiabático reversible), se usan las relaciones <strong>T₂/T₁ = (P₂/P₁)<sup>(k−1)/k</sup></strong> con k = Cp/Cv.", by:'doc', byName:'Tete (docente)' },
+  { n:9, cat:'ent', date:'18 abr 2026 · 18:01', sort:20260418180, q:"En el ejercicio con el recipiente dividido en dos masas de aire a distintas condiciones, ¿cómo calculo el ΔS del universo si el sistema está partido?", a:"La variación de entropía del sistema total es la <strong>suma de las variaciones de cada masa por separado</strong>: ΔS<sub>total</sub> = ΔS<sub>m1</sub> + ΔS<sub>m2</sub>. Cada masa usa su estado inicial propio (T₁,P₁ y T₂,P₂) y el mismo estado final (T<sub>f</sub>,P<sub>f</sub>), aplicando la primera ecuación de ΔS de gas ideal a cada una.", by:'doc', byName:'Juan F. Aquino (docente)' },
+  { n:10, cat:'ent', date:'18 abr 2026 · 18:39', sort:20260418183, q:"En el ejercicio con una resistencia eléctrica a temperatura constante, ¿la variación de entropía de la resistencia es cero? ¿Para qué sirve el dato de temperatura constante entonces?", a:"Correcto: en régimen estacionario la resistencia no cambia de estado, por lo que sus funciones de estado (U, H, S) no varían → <strong>ΔS<sub>resistencia</sub> = 0</strong>. Sin embargo, la conversión de trabajo eléctrico en calor es un proceso <strong>altamente irreversible</strong>. El dato de temperatura constante sirve para calcular la variación de entropía del <strong>medio que recibe el calor</strong>: ΔS<sub>medio</sub> = Q/T.", by:'doc', byName:'Juan F. Aquino (docente)' },
+  { n:11, cat:'tab', date:'25 abr 2026 · 18:55', sort:20260425185, q:"Me dan C<sub>p</sub> con unidades de kJ/kg·°C. ¿Tengo que convertirlo a Kelvin para los cálculos?", a:"No hace falta convertir. Los calores específicos (C<sub>p</sub> y C<sub>v</sub>) se definen a partir de <strong>diferencias de temperatura (ΔT)</strong>. Como un grado Celsius y un Kelvin representan exactamente el mismo intervalo, el valor numérico es idéntico en ambas escalas.", by:'doc', byName:'Tete (docente)' },
+  { n:12, cat:'2pp', date:'19 abr 2026 · 20:21', sort:20260419202, q:"¿Cómo se encara el ejercicio del ciclo de Carnot? No sé por dónde empezar.", a:"El ciclo de Carnot tiene <strong>4 evoluciones</strong>: 2 <strong>isotérmicas</strong> (con intercambio de calor reversible) y 2 <strong>isoentrópicas/adiabáticas</strong> (sin intercambio de calor). Para cada proceso hay que plantear las ecuaciones que correspondan. No es un ejercicio lineal: hay que ir proceso por proceso con lo que tiene sentido termodinámicamente.", by:'doc', byName:'Tete (docente)' },
+  { n:13, cat:'2pp', date:'20 abr 2026 · 15:00', sort:20260420150, q:"No puedo plantear el proceso 2→3 del ciclo de Carnot porque no conozco ninguna propiedad en el punto 3. Tengo más incógnitas que ecuaciones.", a:"La guía 5 es más <strong>conceptual</strong> que las anteriores. El camino corto es usar directamente la ecuación de rendimiento del ciclo de Carnot: <strong>η = 1 − T<sub>L</sub>/T<sub>H</sub></strong> (diapositiva 6 de 2° principio). Combinada con la ecuación de gases ideales con volumen específico, el sistema de ecuaciones cierra sin necesidad de conocer todas las propiedades en cada punto.", by:'doc', byName:'Docentes (Tete + Juan)' },
+  { n:14, cat:'2pp', date:'22 abr 2026 · 13:08', sort:20260422130, q:"En la fórmula de rendimiento del ciclo de Carnot η = 1 − T<sub>L</sub>/T<sub>H</sub>, ¿las temperaturas van en Celsius o en Kelvin?", a:"Siempre en <strong>Kelvin</strong>. Usar Celsius da resultados incorrectos porque la escala Celsius tiene un cero arbitrario. La única excepción donde se puede usar °C por comodidad es al anotar los datos iniciales en una tabla antes de operar. Para todos los cálculos: siempre Kelvin.", by:'doc', byName:'Juan F. Aquino (docente)' },
+  { n:15, cat:'2pp', date:'27 abr 2026 · 19:22', sort:20260427192, q:"En el ejercicio 6.7 del ciclo de Carnot, ¿la expansión isotérmica puede salir de la campana de saturación hacia vapor sobrecalentado?", a:"Sí. En un ciclo de Carnot los procesos son <strong>ideales</strong>. La expansión isotérmica puede salir de la campana de saturación hacia vapor sobrecalentado, algo que en la práctica real sería imposible, pero que el ciclo ideal de Carnot acepta. El ciclo de Carnot no existe como tal en la realidad.", by:'alu', byName:'Alumno (confirmado por docente)' },
+  { n:16, cat:'cic', date:'22 abr 2026 · 15:20', sort:20260422152, q:"¿La eficiencia isoentrópica de una bomba se calcula igual que la de un compresor (W<sub>rev</sub>/W<sub>irrev</sub>)? ¿Cómo calculo h₄ ideal?", a:"Sí: una <strong>bomba es un compresor para líquidos</strong>, la fórmula es la misma. Para h₄ ideal hay que definir un estado 4' con la <strong>misma presión de salida pero proceso isoentrópico</strong>, es decir: s<sub>4'</sub> = s<sub>3</sub>. Conociendo presión y entropía de 4', se sacan todas las demás propiedades de la tabla. El diagrama <strong>T-s</strong> es la herramienta visual clave para entender esto.", by:'doc', byName:'Juan F. Aquino (docente)' },
+  { n:17, cat:'cic', date:'22 abr 2026 · 17:04', sort:20260422170, q:"¿Qué C<sub>p</sub> uso para calcular ΔH en agua y en aire? ¿Es válido ΔH = C<sub>p</sub> · ΔT para vapor sobrecalentado?", a:"⚠️ <strong>Falla conceptual grave</strong>: ΔH = C<sub>p</sub>·ΔT y ΔU = C<sub>v</sub>·ΔT solo son válidas para <strong>gases ideales</strong>. El <strong>vapor de agua no es gas ideal</strong>: hay que usar tablas termodinámicas para calcular variaciones de entalpía. Si hay dudas sobre si el aire o el vapor son gases ideales, hay que revisar la carpeta porque indica un problema conceptual de base.", by:'doc', byName:'Tete (docente)' },
+  { n:18, cat:'cic', date:'2 may 2026 · 17:43', sort:20260502174, q:"¿Cómo se calcula el rendimiento isoentrópico de una turbina cuando el fluido es vapor de agua (no gas ideal)?", a:"Se aplica el <strong>1° principio en base a entalpías</strong>: η<sub>iso</sub> = ΔH<sub>real</sub> / ΔH<sub>ideal</sub> = (h<sub>ent</sub> − h<sub>sal,real</sub>) / (h<sub>ent</sub> − h<sub>sal,ideal</sub>). El estado de salida ideal se obtiene de la tabla termodinámica conociendo la presión de salida y la entropía de entrada (s<sub>sal,ideal</sub> = s<sub>ent</sub>).", by:'doc', byName:'Tete (docente)' },
+  { n:19, cat:'cic', date:'2 may 2026 · 18:09', sort:20260502180, q:"En un ejercicio con pistón, aunque no me lo diga explícitamente, ¿puedo asumir que la presión inicial y final son iguales (P<sub>i</sub> = P<sub>f</sub>)?", a:"Sí. En termodinámica <strong>siempre se trabaja de estado de equilibrio a estado de equilibrio</strong>. Si el pistón está en equilibrio mecánico en ambos estados, las presiones del gas y la externa se igualan. Esto se puede asumir aunque el enunciado no lo diga explícitamente.", by:'doc', byName:'Tete (docente)' },
+  { n:20, cat:'gen', date:'27 abr 2026 · 19:09', sort:20260427190, q:"¿Los ciclos de refrigeración entran para el parcial, incluyendo la parte teórica?", a:"Solo entra <strong>teoría de máquinas térmicas (MT) y máquinas frigoríficas (MF)</strong>. El parcial cubre eso en la parte teórica. No hay resolución de ejercicios numéricos de ciclos en el parcial.", by:'alu', byName:'Alumnos (confirmado por docentes)' },
+  { n:21, cat:'exg', date:'30 abr 2026 · 12:12', sort:20260430121, q:"Para calcular ΔX del universo en un compresor, ¿debo incluir la exergía del trabajo que entrega el motor al compresor?", a:"Sí. El <strong>universo termodinámico incluye todo lo que participa</strong> en el proceso. Si el motor no está incluido, el proceso no ocurre. Hay que considerar la variación de exergía de todos los elementos: fluido del compresor + quien entrega el trabajo.", by:'doc', byName:'Tete (docente)' },
+  { n:22, cat:'exg', date:'2 may 2026 · 10:55', sort:20260502105, q:'En el cálculo de ΔX del universo con una turbina, ¿qué "medio" recibe el trabajo mecánico? ¿Asumo que va al ambiente o a algo que lo aprovecha?', a:'<strong>Siempre hay algo que recibe el trabajo</strong>. El trabajo nunca se "libera al ambiente" como lo hace el calor. Ante la falta de datos, se asume que hay un receptor útil (ej. un generador eléctrico) que aumenta su exergía en ese monto. Lo que no se puede calcular es la variación de exergía del trabajo o calor propiamente dichos —son formas <em>dinámicas</em> de energía—; sí se puede calcular la de <strong>quienes los dan o reciben</strong>.', by:'doc', byName:'Juan F. Aquino (docente)' },
+  { n:23, cat:'exg', date:'2 may 2026 · 18:18', sort:20260502181, q:'¿Cómo calculo la "destrucción de exergía" de un equipo específico (turbina o compresor)? ¿Es lo mismo que −T₀·ΔS del sistema?', a:'La destrucción de exergía es el <strong>módulo de la variación de exergía del universo</strong> (|ΔX<sub>universo</sub>|). Para calcularla solo de un equipo específico, se hace un <strong>"zoom in"</strong>: el universo pasa a ser solo ese equipo, el sistema es el fluido que pasa por él, y el medio es quien recibe (turbina) o entrega (compresor) el trabajo. Siempre se cumple: <strong>ΔX<sub>universo</sub> = −T<sub>0</sub>·ΔS<sub>universo</sub></strong>.', by:'doc', byName:'Tete (docente)' }
+];
+
+const TAG_LABEL = { tab:'Tablas', '1pp':'1° Principio', '2pp':'2° Principio', ent:'Entropía', exg:'Exergía', cic:'Ciclos / Máquinas', gen:'General' };
+const TAG_CLASS = { tab:'tag-tab', '1pp':'tag-1pp', '2pp':'tag-2pp', ent:'tag-ent', exg:'tag-exg', cic:'tag-cic', gen:'tag-gen' };
+
+const LS = { bookmarks:'transfo_bookmarks', reviewed:'transfo_reviewed', theme:'transfo_theme' };
+
+let activeFilter = 'all';
+let searchTerm = '';
+let sortAsc = true;
+let bookmarkOnly = false;
+let bookmarks = readLS(LS.bookmarks, []);
+let reviewed  = readLS(LS.reviewed, []);
+
+function readLS(key, fb) { try { return JSON.parse(localStorage.getItem(key)) || fb; } catch(e) { return fb; } }
+function writeLS(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch(e) {} }
+
+// ═══════════════════════════════════════════════════════════════════
+//  CARDS
+// ═══════════════════════════════════════════════════════════════════
+function renderCards() {
+  const list = document.getElementById('cardList');
+  let cards = [...CONSULTAS];
+  cards.sort((a,b) => sortAsc ? b.sort - a.sort : a.sort - b.sort);
+  list.innerHTML = cards.map(c => {
+    const isBook = bookmarks.includes(c.n);
+    const isRev  = reviewed.includes(c.n);
+    return `
+      <article class="card ${isBook?'bookmarked':''} ${isRev?'reviewed':''}" data-cat="${c.cat}" data-id="${c.n}">
+        <div class="card-h">
+          <div class="card-num">${String(c.n).padStart(2,'0')}</div>
+          <div class="card-main">
+            <div class="card-meta">
+              <span class="card-date">${c.date}</span>
+              <span class="tag ${TAG_CLASS[c.cat]}">${TAG_LABEL[c.cat]}</span>
+            </div>
+            <div class="card-q">${c.q}</div>
+          </div>
+          <div class="card-actions">
+            <button class="icon-btn ${isBook?'active':''}" title="Marcar como favorita" onclick="event.stopPropagation();toggleBookmark(${c.n})" aria-label="Favorita">
+              <svg viewBox="0 0 24 24" fill="${isBook?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </button>
+            <button class="icon-btn ${isRev?'checked':''}" title="Marcar como revisada" onclick="event.stopPropagation();toggleReviewed(${c.n})" aria-label="Revisada">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+          </div>
+          <div class="card-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+        </div>
+        <div class="card-body">
+          <div class="card-body-inner">
+            <div class="resp-label">Respuesta</div>
+            <p class="resp-text">${c.a}</p>
+            <div class="resp-by">
+              <div class="resp-by-left">
+                <div class="avatar avatar-${c.by}">${c.by==='doc'?'TT':'AL'}</div>
+                <span class="by-text">${c.byName}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+  list.querySelectorAll('.card-h').forEach(h => {
+    h.addEventListener('click', e => { if (e.target.closest('.icon-btn')) return; toggleCard(h.closest('.card')); });
+  });
+}
+
+function toggleCard(card) {
+  const body = card.querySelector('.card-body');
+  if (card.classList.contains('open')) { body.style.maxHeight = '0'; card.classList.remove('open'); }
+  else { body.style.maxHeight = body.scrollHeight + 'px'; card.classList.add('open'); }
+}
+function expandAll() { document.querySelectorAll('#cardList .card:not(.hidden)').forEach(c => { const b=c.querySelector('.card-body'); b.style.maxHeight=b.scrollHeight+'px'; c.classList.add('open'); }); }
+function collapseAll() { document.querySelectorAll('#cardList .card.open').forEach(c => { c.querySelector('.card-body').style.maxHeight='0'; c.classList.remove('open'); }); }
+
+function toggleBookmark(n) {
+  const i = bookmarks.indexOf(n);
+  if (i >= 0) bookmarks.splice(i,1); else bookmarks.push(n);
+  writeLS(LS.bookmarks, bookmarks);
+  renderCards(); updateBookmarkUI(); applyFilters();
+}
+function toggleReviewed(n) {
+  const i = reviewed.indexOf(n);
+  if (i >= 0) reviewed.splice(i,1); else reviewed.push(n);
+  writeLS(LS.reviewed, reviewed);
+  renderCards(); updateProgress(); applyFilters();
+}
+function updateBookmarkUI() { document.getElementById('bookCount').textContent = bookmarks.length; }
+function updateProgress() {
+  const c = reviewed.length;
+  document.getElementById('reviewedCount').textContent = c;
+  document.getElementById('progressFill').style.width = (100*c/23) + '%';
+}
+
+function applyFilters() {
+  const cards = document.querySelectorAll('#cardList .card');
+  let visible = 0;
+  cards.forEach(card => {
+    const id = +card.dataset.id;
+    const catMatch = activeFilter==='all' || card.dataset.cat===activeFilter;
+    const bookMatch = !bookmarkOnly || bookmarks.includes(id);
+    const text = card.textContent.toLowerCase();
+    const searchMatch = !searchTerm || text.includes(searchTerm);
+    if (catMatch && bookMatch && searchMatch) {
+      card.classList.remove('hidden');
+      if (searchTerm) highlight(card, searchTerm); else clearHighlight(card);
+      visible++;
+    } else {
+      card.classList.add('hidden'); clearHighlight(card);
+      if (card.classList.contains('open')) { card.querySelector('.card-body').style.maxHeight='0'; card.classList.remove('open'); }
+    }
+  });
+  document.getElementById('empty').style.display = visible===0 ? 'block':'none';
+}
+function highlight(card, term) {
+  const els = card.querySelectorAll('.card-q, .resp-text');
+  const re = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`,'gi');
+  els.forEach(el => { if (!el._orig) el._orig = el.innerHTML; el.innerHTML = el._orig.replace(re,'<mark>$1</mark>'); });
+}
+function clearHighlight(card) {
+  card.querySelectorAll('.card-q, .resp-text').forEach(el => { if (el._orig) { el.innerHTML = el._orig; delete el._orig; } });
+}
+function toggleSort() {
+  sortAsc = !sortAsc;
+  document.getElementById('sortLabel').textContent = sortAsc ? 'Más reciente' : 'Más antigua';
+  renderCards(); applyFilters();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════════════════════════
+function setupTabs() {
+  document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => switchTab(tab.dataset.panel)));
+  document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.goto)));
+}
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.panel===name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id==='panel-'+name));
+  if (name==='consultas') updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  THEME
+// ═══════════════════════════════════════════════════════════════════
+function loadTheme() {
+  const saved = localStorage.getItem(LS.theme) || 'dark';
+  document.body.setAttribute('data-theme', saved);
+  document.getElementById('iconMoon').style.display = saved==='dark' ? '' : 'none';
+  document.getElementById('iconSun').style.display  = saved==='dark' ? 'none' : '';
+}
+function toggleTheme() {
+  const cur = document.body.getAttribute('data-theme') || 'dark';
+  const next = cur==='dark' ? 'light' : 'dark';
+  document.body.setAttribute('data-theme', next);
+  localStorage.setItem(LS.theme, next);
+  document.getElementById('iconMoon').style.display = next==='dark' ? '' : 'none';
+  document.getElementById('iconSun').style.display  = next==='dark' ? 'none' : '';
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  COUNTERS · KATEX
+// ═══════════════════════════════════════════════════════════════════
+function animateCounters() {
+  document.querySelectorAll('[data-counter]').forEach(el => {
+    const target = +el.dataset.counter;
+    const dur = 900;
+    const t0 = performance.now();
+    function step(t) {
+      const p = Math.min(1, (t - t0) / dur);
+      const eased = 1 - Math.pow(1-p, 3);
+      el.textContent = Math.round(target * eased);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+}
+function renderKatex() {
+  if (typeof katex === 'undefined') { setTimeout(renderKatex, 200); return; }
+  document.querySelectorAll('.katex-eq').forEach(el => {
+    if (el._katexed) return;
+    try { katex.render(el.textContent, el, { throwOnError:false, displayMode:true }); el._katexed = true; } catch(e) {}
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  DIAGRAMS
+// ═══════════════════════════════════════════════════════════════════
+function setupDiagrams() {
+  // ── Carnot ──
+  const carBtns = document.querySelectorAll('#panel-diagramas .diag-card:nth-of-type(2) .diag-toggle');
+  const carExpl = document.getElementById('carnotExpl');
+  const carExplains = {
+    'all': 'El <strong>área del rectángulo</strong> en T-s es el trabajo neto del ciclo. La eficiencia es <span class="formula-inline">η = 1 − T<sub>L</sub>/T<sub>H</sub></span>: depende solo de las temperaturas absolutas de los focos.',
+    '12':  '<strong>1→2 · Expansión isotérmica a T<sub>H</sub>:</strong> el sistema recibe Q<sub>H</sub> de la fuente caliente. Como T es constante en gas ideal, <span class="formula-inline">ΔU = 0</span> y <span class="formula-inline">Q<sub>H</sub> = W</span>. La entropía aumenta.',
+    '23':  '<strong>2→3 · Expansión adiabática reversible (isoentrópica):</strong> sin intercambio de calor, el sistema sigue produciendo trabajo a expensas de su energía interna. La temperatura cae de T<sub>H</sub> a T<sub>L</sub>. <span class="formula-inline">ΔS = 0</span>.',
+    '34':  '<strong>3→4 · Compresión isotérmica a T<sub>L</sub>:</strong> el sistema cede Q<sub>L</sub> a la fuente fría. Se necesita trabajo de compresión. La entropía disminuye exactamente lo mismo que aumentó en 1→2.',
+    '41':  '<strong>4→1 · Compresión adiabática reversible:</strong> sin intercambio de calor, se comprime el sistema hasta llevar T de T<sub>L</sub> a T<sub>H</sub>. Cierra el ciclo. <span class="formula-inline">ΔS = 0</span>.'
+  };
+  carBtns.forEach(btn => btn.addEventListener('click', () => {
+    carBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const step = btn.dataset.step;
+    const svg = document.getElementById('svgCarnot');
+    svg.querySelectorAll('.svg-curve, [data-step]').forEach(el => {
+      if (el.tagName==='text') {
+        if (step==='all') el.style.opacity = 1;
+        else el.style.opacity = el.getAttribute('data-step')===step ? 1 : 0.18;
+      } else {
+        el.classList.remove('dim','highlight');
+        if (step!=='all' && el.getAttribute('data-step')!==step) el.classList.add('dim');
+        if (step!=='all' && el.getAttribute('data-step')===step) el.classList.add('highlight');
+      }
+    });
+    const area = document.getElementById('netWorkArea');
+    const lab = document.getElementById('netWorkLabel');
+    if (step==='all') { area.style.opacity = 1; lab.style.opacity = 1; }
+    else { area.style.opacity = 0.25; lab.style.opacity = 0.4; }
+    carExpl.innerHTML = carExplains[step];
+  }));
+
+  // ── Saturation regions (CORRECTED) ──
+  const satBtns = document.querySelectorAll('#panel-diagramas .diag-card:nth-of-type(4) .diag-toggle');
+  const satExpl = document.getElementById('satExpl');
+  const satPositions = {
+    'liq-sub': { x:140, y:200, expl:'En <strong>líquido subenfriado</strong> (v &lt; v<sub>f</sub>) el fluido está completamente en fase líquida. Su temperatura es menor a la de saturación correspondiente a su presión. El punto está <em>fuera de la campana, a la izquierda</em>.' },
+    'liq-sat': { x:162, y:230, expl:'En <strong>líquido saturado</strong> el fluido está justo en el límite donde empieza a aparecer la primera burbuja de vapor. El punto se ubica <em>sobre la curva izquierda</em> de la campana (línea v<sub>f</sub>).' },
+    'mix':     { x:305, y:200, expl:'En <strong>mezcla líquido-vapor</strong> (v<sub>f</sub> &lt; v &lt; v<sub>g</sub>) coexisten ambas fases en equilibrio. Definimos el título <span class="formula-inline">x = (v − v<sub>f</sub>) / (v<sub>g</sub> − v<sub>f</sub>)</span>. Cualquier propiedad: <span class="formula-inline">y = y<sub>f</sub> + x·(y<sub>g</sub> − y<sub>f</sub>)</span>. Punto <em>dentro</em> de la campana.' },
+    'vap-sat': { x:432, y:230, expl:'En <strong>vapor saturado</strong> el fluido está justo en el límite donde acaba de evaporarse la última gota de líquido. El punto se ubica <em>sobre la curva derecha</em> de la campana (línea v<sub>g</sub>).' },
+    'vap-sob': { x:485, y:200, expl:'En <strong>vapor sobrecalentado</strong> (v &gt; v<sub>g</sub>) solo hay fase vapor a una temperatura mayor a la de saturación. Las propiedades se obtienen de tablas de vapor sobrecalentado en función de P y T. Punto <em>fuera de la campana, a la derecha</em>.' }
+  };
+  satBtns.forEach(btn => btn.addEventListener('click', () => {
+    satBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const region = btn.dataset.region;
+    const pos = satPositions[region];
+    const pt = document.getElementById('satPoint');
+    pt.setAttribute('cx', pos.x);
+    pt.setAttribute('cy', pos.y);
+    satExpl.innerHTML = pos.expl;
+  }));
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  CALCULATORS
+// ═══════════════════════════════════════════════════════════════════
+function setupCalculators() {
+  // Carnot
+  const tH = document.getElementById('tHC'), tL = document.getElementById('tLC');
+  function calcCarnot() {
+    const TH = +tH.value, TL = +tL.value;
+    const out = document.getElementById('carnotOut');
+    const warn = document.getElementById('carnotWarn');
+    const extra = document.getElementById('carnotExtra');
+    if (!isFinite(TH) || !isFinite(TL) || TH<=0 || TL<=0) { out.innerHTML='—'; warn.classList.remove('show'); extra.textContent='Ingresá valores positivos en Kelvin'; return; }
+    if (TL >= TH) {
+      out.innerHTML = '—';
+      warn.classList.add('show');
+      warn.innerHTML = '<strong>Atención:</strong> T<sub>L</sub> debe ser menor que T<sub>H</sub> para tener un ciclo de potencia.';
+      extra.textContent = '';
+      return;
+    }
+    const eta = 1 - TL/TH;
+    out.innerHTML = `${eta.toFixed(3).replace('.',',')}<span class="calc-result-unit"> = ${(eta*100).toFixed(1).replace('.',',')} %</span>`;
+    if (TH < 100 || TL < 100) {
+      warn.classList.add('show');
+      warn.innerHTML = '<strong>Atención:</strong> alguno de los valores parece estar en °C (T &lt; 100). El rendimiento de Carnot exige <strong>siempre</strong> Kelvin.';
+    } else { warn.classList.remove('show'); }
+    extra.textContent = `η_máx teórico para esos focos · ningún ciclo real puede superarlo`;
+  }
+  [tH, tL].forEach(el => el.addEventListener('input', calcCarnot));
+  calcCarnot();
+
+  // Estado bifásico
+  const vS = document.getElementById('vS'), vfS = document.getElementById('vfS'), vgS = document.getElementById('vgS');
+  function calcState() {
+    const v = +vS.value, vf = +vfS.value, vg = +vgS.value;
+    const out = document.getElementById('stateOut');
+    const lab = document.getElementById('stateLab');
+    const extra = document.getElementById('stateExtra');
+    if (!isFinite(v) || !isFinite(vf) || !isFinite(vg) || vf>=vg) { out.innerHTML='—'; extra.textContent='Verificá v_f < v_g'; return; }
+    if (v < vf) {
+      out.innerHTML = 'Líquido subenfriado'; lab.textContent = 'Estado · v < v_f';
+      extra.innerHTML = `v está <strong style="color:var(--info)">${((vf-v)/vf*100).toFixed(1).replace('.',',')}%</strong> por debajo de v_f`;
+    } else if (v > vg) {
+      out.innerHTML = 'Vapor sobrecalentado'; lab.textContent = 'Estado · v > v_g';
+      extra.innerHTML = `v está <strong style="color:var(--warn)">${((v-vg)/vg*100).toFixed(1).replace('.',',')}%</strong> por encima de v_g`;
+    } else {
+      const x = (v - vf) / (vg - vf);
+      out.innerHTML = 'Mezcla líquido-vapor'; lab.textContent = 'Estado · v_f ≤ v ≤ v_g';
+      extra.innerHTML = `Título <strong style="color:var(--a-2)">x = ${x.toFixed(4).replace('.',',')}</strong> · ${(x*100).toFixed(1).replace('.',',')}% vapor en masa`;
+    }
+  }
+  [vS, vfS, vgS].forEach(el => el.addEventListener('input', calcState));
+  calcState();
+
+  // Interpolación
+  const x1L = document.getElementById('x1L'), y1L = document.getElementById('y1L');
+  const x2L = document.getElementById('x2L'), y2L = document.getElementById('y2L');
+  const xT  = document.getElementById('xT');
+  function calcLerp() {
+    const x1=+x1L.value, y1=+y1L.value, x2=+x2L.value, y2=+y2L.value, x=+xT.value;
+    const out = document.getElementById('lerpOut');
+    const extra = document.getElementById('lerpExtra');
+    if (!isFinite(x1)||!isFinite(y1)||!isFinite(x2)||!isFinite(y2)||!isFinite(x)||x1===x2) { out.innerHTML='—'; extra.textContent=''; return; }
+    const y = y1 + (y2 - y1) * (x - x1) / (x2 - x1);
+    out.innerHTML = y.toFixed(2).replace('.',',');
+    const pos = ((x - x1) / (x2 - x1)) * 100;
+    let warn = '';
+    if (pos < 0 || pos > 100) warn = ' · <span style="color:var(--warn)">⚠ extrapolación</span>';
+    extra.innerHTML = `Posición proporcional: ${pos.toFixed(1).replace('.',',')}%${warn}`;
+  }
+  [x1L,y1L,x2L,y2L,xT].forEach(el => el.addEventListener('input', calcLerp));
+  calcLerp();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  SIMULATOR · core feature
+// ═══════════════════════════════════════════════════════════════════
+function setupSimulator() {
+  const inputs = {
+    TH: document.getElementById('inTH'), slTH: document.getElementById('slTH'),
+    QH: document.getElementById('inQH'), slQH: document.getElementById('slQH'),
+    TL: document.getElementById('inTL'), slTL: document.getElementById('slTL'),
+    QL: document.getElementById('inQL'), slQL: document.getElementById('slQL'),
+    W:  document.getElementById('inW'),  slW:  document.getElementById('slW'),
+    T0: document.getElementById('inT0'), slT0: document.getElementById('slT0'),
+    P0: document.getElementById('inP0')
+  };
+  let mode = 'real';
+  let lockQH = true, lockQL = false; // forward-declared here, reassigned in applyQLock block
+
+  // Sync number ↔ slider
+  function pairSync(numEl, slEl) {
+    if (!numEl || !slEl) return;
+    numEl.addEventListener('input', () => { slEl.value = numEl.value; recalc(); });
+    slEl.addEventListener('input',  () => { numEl.value = slEl.value;  recalc(); });
+  }
+  pairSync(inputs.TH, inputs.slTH);
+  pairSync(inputs.QH, inputs.slQH);
+  pairSync(inputs.TL, inputs.slTL);
+  pairSync(inputs.QL, inputs.slQL);
+  pairSync(inputs.W,  inputs.slW);
+  pairSync(inputs.T0, inputs.slT0);
+  inputs.P0.addEventListener('input', recalc);
+
+  // Q lock toggle — cada botón es independiente; pueden estar ambos activos o ninguno
+  const btnQH = document.querySelector('[data-qlock="qh"]');
+  const btnQL = document.querySelector('[data-qlock="ql"]');
+
+  function applyQLock() {
+    btnQH.classList.toggle('active', lockQH);
+    btnQL.classList.toggle('active', lockQL);
+    inputs.QH.disabled  = !lockQH; inputs.slQH.disabled  = !lockQH;
+    inputs.QL.disabled  = !lockQL; inputs.slQL.disabled  = !lockQL;
+    inputs.QH.closest('.sim-input-group').style.opacity = lockQH ? '1' : '0.45';
+    inputs.QL.closest('.sim-input-group').style.opacity = lockQL ? '1' : '0.45';
+    recalc();
+  }
+
+  btnQH.addEventListener('click', () => { lockQH = !lockQH; applyQLock(); });
+  btnQL.addEventListener('click', () => { lockQL = !lockQL; applyQLock(); });
+
+  // Estado inicial
+  applyQLock();
+
+  // Mode selector
+  document.querySelectorAll('.sim-mode-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.sim-mode-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      mode = b.dataset.mode;
+      const wRow = inputs.W.closest('.sim-section');
+      if (mode==='carnot') {
+        inputs.W.disabled = true; inputs.slW.disabled = true;
+        wRow.style.opacity = '0.5';
+      } else {
+        inputs.W.disabled = false; inputs.slW.disabled = false;
+        wRow.style.opacity = '1';
+      }
+      recalc();
+    });
+  });
+
+  function fmt(v, dec=0, sign=false) {
+    if (!isFinite(v)) return '—';
+    const s = (sign && v>0 ? '+' : '') + v.toFixed(dec).replace('.',',');
+    return s;
+  }
+  function fmtSign(v, dec=0) {
+    if (!isFinite(v)) return '—';
+    return (v>=0 ? '+' : '') + v.toFixed(dec).replace('.',',');
+  }
+
+  function recalc() {
+    const TH = +inputs.TH.value, TL = +inputs.TL.value, T0 = +inputs.T0.value;
+    const QH = +inputs.QH.value, P0 = +inputs.P0.value;
+    const $ = (id) => document.getElementById(id);
+
+    // ── Detect machine type ──
+    const isMF = TL > TH;  // MF: TL > TH → needs W input, pumps heat from cold to hot
+
+    // ── Update labels and visuals for MT vs MF ──
+    if (isMF) {
+      // In MF mode: bottom box = foco frío (entrega Q_L), top box = foco caliente (recibe Q_H)
+      // Rename: TH input = T_H (the HOT sink, receives heat), TL input = T_L (the COLD source, provides Q_L)
+      $('secHotLabel').textContent    = 'Foco caliente (recibe Q_H)';
+      $('secColdLabel').textContent   = 'Foco frío (entrega Q_L)';
+      $('secWLabel').textContent      = 'Trabajo suministrado a la MF';
+      $('descQH').textContent         = 'calor recibido por el foco caliente';
+      $('descW').textContent          = 'trabajo de entrada';
+      $('lblTopName').textContent     = 'FOCO CALIENTE';
+      $('lblTopName').setAttribute('fill','#f87171');
+      $('lblBotName').textContent     = 'FOCO FRÍO';
+      $('lblBotName').setAttribute('fill','#60a5fa');
+      $('lblMTname').textContent      = 'MF';
+      $('lblMTname').setAttribute('fill','#60a5fa');
+      $('circMT').setAttribute('stroke','#60a5fa');
+      $('circMT').setAttribute('fill','url(#mfGrad)');
+      // W box becomes FUENTE (provides W)
+      $('rectW').setAttribute('fill','rgba(96,165,250,0.18)');
+      $('rectW').setAttribute('stroke','#60a5fa');
+      $('lblWrole').textContent = 'FUENTE W';
+      $('lblWrole').setAttribute('fill','#60a5fa');
+      $('lblWval').setAttribute('fill','#60a5fa');
+      // Result labels
+      $('lblResEtaReal').textContent   = 'COP real (Q_L/W)';
+      $('lblResEtaCarnot').textContent = 'COP Carnot (límite)';
+      $('lblResQL').textContent        = 'Q_L absorbido del frío';
+      $('lblResRatio').textContent     = 'COP real / COP Carnot';
+    } else {
+      $('secHotLabel').textContent    = 'Fuente caliente';
+      $('secColdLabel').textContent   = 'Fuente fría';
+      $('secWLabel').textContent      = 'Trabajo extraído por la MT';
+      $('descQH').textContent         = 'calor entregado';
+      $('descW').textContent          = 'a definir';
+      $('lblTopName').textContent     = 'FUENTE CALIENTE';
+      $('lblTopName').setAttribute('fill','#f87171');
+      $('lblBotName').textContent     = 'FUENTE FRÍA';
+      $('lblBotName').setAttribute('fill','#60a5fa');
+      $('lblMTname').textContent      = 'MT';
+      $('lblMTname').setAttribute('fill','#fbbf24');
+      $('circMT').setAttribute('stroke','#fbbf24');
+      $('circMT').setAttribute('fill','url(#mtGrad)');
+      $('rectW').setAttribute('fill','rgba(74,222,128,0.18)');
+      $('rectW').setAttribute('stroke','#4ade80');
+      $('lblWrole').textContent = 'RECEPTOR';
+      $('lblWrole').setAttribute('fill','#4ade80');
+      $('lblWval').setAttribute('fill','#4ade80');
+      $('lblResEtaReal').textContent   = 'η real (W/Q_H)';
+      $('lblResEtaCarnot').textContent = 'η Carnot (límite)';
+      $('lblResQL').textContent        = 'Q_L cedido';
+      $('lblResRatio').textContent     = 'η real / η Carnot';
+    }
+
+    let W;
+
+    if (isMF) {
+      // ── MÁQUINA FRIGORÍFICA ──
+      // 1° principio MF: Q_H = Q_L + W  →  Q_L = Q_H - W
+      // COP_carnot = T_L / (T_H - T_L)  (bombea calor de TL a TH, TL < TH here)
+      const TLOW = TH, THIGH = TL; // in MF: TL label has higher T, TH label lower T
+      // Wait — user set TL > TH means the "foco frío" input (TL) is now the hot side physically.
+      // Convention: TH input = the SINK (hot reservoir, receives heat), TL input = SOURCE (cold reservoir)
+      // So physical T_hot = TL (the higher value), T_cold = TH (the lower value)
+      const T_cold = TH, T_hot = TL;
+      const COPcarnot = (T_hot > T_cold && T_cold > 0) ? T_cold / (T_hot - T_cold) : 0;
+
+      if (mode === 'carnot') {
+        // Carnot MF: W = Q_H/(COP+1)
+        W = COPcarnot > 0 ? QH / (COPcarnot + 1) : QH;
+        inputs.W.value = W.toFixed(0);
+        inputs.slW.value = W.toFixed(0);
+      } else {
+        W = +inputs.W.value;
+      }
+
+      // Resolve QH / QL based on lock state
+      let resolvedQH_mf, resolvedQL_mf;
+      if (lockQH && lockQL) {
+        resolvedQH_mf = +inputs.QH.value;
+        resolvedQL_mf = +inputs.QL.value;
+      } else if (lockQL) {
+        resolvedQL_mf = +inputs.QL.value;
+        resolvedQH_mf = resolvedQL_mf + W;
+        inputs.QH.value = resolvedQH_mf.toFixed(0);
+        inputs.slQH.value = resolvedQH_mf.toFixed(0);
+      } else {
+        resolvedQH_mf = +inputs.QH.value;
+        resolvedQL_mf = resolvedQH_mf - W;
+        inputs.QL.value = resolvedQL_mf.toFixed(0);
+        inputs.slQL.value = resolvedQL_mf.toFixed(0);
+      }
+      const QL = resolvedQL_mf;
+      const QHmf = resolvedQH_mf;
+      const COPreal = W > 0 ? QL / W : 0;
+
+      // ── Update SVG labels ──
+      $('lblTH').textContent  = `T fría = ${fmt(T_cold)} K`;
+      $('lblTL').textContent  = `T caliente = ${fmt(T_hot)} K`;
+      $('lblQH').textContent  = `Q_H recibe ${fmt(QHmf)} kJ`;
+      $('lblQL').textContent  = `Q_L entrega ${fmt(QL)} kJ`;
+      $('lblT0').textContent  = `T_0 = ${fmt(T0)} K`;
+      $('lblP0').textContent  = `P_0 = ${fmt(P0,1)} kPa`;
+      $('lblEta').textContent = `COP = ${fmt(COPreal,2)}`;
+      $('lblQHval').textContent = `${fmt(QHmf)} kJ`;
+      $('lblQLval').textContent = `${fmt(QL)} kJ`;
+      $('lblWval').textContent  = `W = ${fmt(W)} kJ`;
+      $('lblW').textContent     = `${fmt(W)} kJ`;
+
+      const maxQ = Math.max(QHmf, Math.abs(QL), Math.abs(W), 1);
+      const wScale = (val) => Math.max(2, Math.min(16, (Math.abs(val)/maxQ) * 14 + 2));
+      $('arrowQH').setAttribute('stroke-width', wScale(QHmf));
+      $('arrowQH').setAttribute('stroke','#f87171');
+      $('arrowQH').setAttribute('x1', 300); $('arrowQH').setAttribute('y1', 195);
+      $('arrowQH').setAttribute('x2', 300); $('arrowQH').setAttribute('y2', 115);
+
+      $('arrowQL').setAttribute('stroke-width', wScale(QL));
+      $('arrowQL').setAttribute('stroke','#60a5fa');
+      $('arrowQL').setAttribute('x1', 300); $('arrowQL').setAttribute('y1', 375);
+      $('arrowQL').setAttribute('x2', 300); $('arrowQL').setAttribute('y2', 295);
+
+      $('arrowW').setAttribute('stroke-width', wScale(W));
+      $('arrowW').setAttribute('stroke','#60a5fa');
+      $('arrowW').setAttribute('color','#60a5fa');
+      $('arrowW').setAttribute('x1', 490); $('arrowW').setAttribute('y1', 245);
+      $('arrowW').setAttribute('x2', 350); $('arrowW').setAttribute('y2', 245);
+
+      // ── Exergías MF ──
+      const dXFL_mf = -(1 - T0/T_cold) * QL;
+      const dXW_mf  = -W;
+      const dXFH_mf = (1 - T0/T_hot) * QHmf;
+      const dXU_mf  = dXFL_mf + dXW_mf + dXFH_mf;
+      const destruccion_mf = Math.max(0, -dXU_mf);
+
+      // Exergy markers (left side)
+      $('exFH').textContent = fmtSign(dXFH_mf);
+      $('exFL').textContent = fmtSign(dXFL_mf);
+      $('exW').textContent  = fmtSign(dXW_mf);
+
+      // Results
+      $('resEtaReal').innerHTML   = `${fmt(COPreal,2).replace('.',',')}<span class="unit"> </span>`;
+      $('resEtaCarnot').innerHTML = `${fmt(COPcarnot,2).replace('.',',')}<span class="unit"> </span>`;
+      $('resQL').innerHTML        = `${fmt(QL)}<span class="unit">kJ</span>`;
+      const ratio_mf = COPcarnot > 0 ? COPreal / COPcarnot : 0;
+      $('resRatio').innerHTML     = `${(ratio_mf*100).toFixed(0).replace('.',',')}<span class="unit">%</span>`;
+
+      // Exergy bars
+      const maxX_mf = Math.max(Math.abs(dXFH_mf), Math.abs(dXFL_mf), Math.abs(dXW_mf), 1);
+      const updateBarMF = (id, valId, val) => {
+        const bar = $(id), valEl = $(valId);
+        const pct = Math.min(50, Math.abs(val) / maxX_mf * 50);
+        if (val >= 0) {
+          bar.classList.remove('neg'); bar.classList.add('pos');
+          bar.style.left = '50%'; bar.style.right = ''; bar.style.width = pct + '%';
+        } else {
+          bar.classList.remove('pos'); bar.classList.add('neg');
+          bar.style.right = '50%'; bar.style.left = ''; bar.style.width = pct + '%';
+        }
+        valEl.textContent = fmtSign(val) + ' kJ';
+      };
+      updateBarMF('bFH', 'vFH', dXFH_mf);
+      updateBarMF('bFL', 'vFL', dXFL_mf);
+      updateBarMF('bW',  'vW',  dXW_mf);
+
+      $('resDXU').className = 'sim-result-val ' + (Math.abs(dXU_mf) < 0.5 ? '' : (dXU_mf < 0 ? 'neg' : 'pos'));
+      $('resDXU').innerHTML = `${fmtSign(dXU_mf,1)}<span class="unit">kJ</span>`;
+      $('resDestr').innerHTML = `${fmt(destruccion_mf,1)}<span class="unit">kJ</span>`;
+      const xGanada_mf = Math.max(0, dXFH_mf);
+      const xPerdida_mf = Math.max(0,-dXFL_mf) + Math.max(0,-dXW_mf);
+      const etaX_mf = xPerdida_mf > 0 ? xGanada_mf / xPerdida_mf : 0;
+      $('resEtaX').innerHTML  = `${(etaX_mf*100).toFixed(1).replace('.',',')}<span class="unit">%</span>`;
+
+      // Status MF
+      const status = $('simStatus'), statusText = $('simStatusText');
+      status.classList.remove('ok','warn','err');
+      if (lockQH && lockQL) {
+        const WimplicadoMF = resolvedQH_mf - resolvedQL_mf;
+        const discrepancia = Math.abs(WimplicadoMF - W);
+        if (discrepancia > 0.5) {
+          status.classList.add('err');
+          statusText.innerHTML = `<strong>MF inconsistente:</strong> con Q<sub>H</sub> = ${fmt(resolvedQH_mf)} kJ y Q<sub>L</sub> = ${fmt(resolvedQL_mf)} kJ, el 1° principio exige W = ${fmt(WimplicadoMF)} kJ, pero W configurado = ${fmt(W)} kJ. Ajustá W o desbloqueá Q<sub>H</sub>/Q<sub>L</sub>.`;
+        } else if (dXU_mf > 0.5) {
+          status.classList.add('err');
+          statusText.innerHTML = `<strong>MF imposible:</strong> COP (${fmt(COPreal,2)}) supera el límite de Carnot (${fmt(COPcarnot,2)}). Viola el 2° principio (ΔX<sub>U</sub> &gt; 0).`;
+        } else if (QL < 0) {
+          status.classList.add('err');
+          statusText.innerHTML = `<strong>MF imposible:</strong> Q<sub>L</sub> &lt; 0 con estos parámetros. Violación del 1° principio.`;
+        } else if (Math.abs(dXU_mf) < 0.5) {
+          status.classList.add('ok');
+          statusText.innerHTML = `<strong>Reversible (Carnot):</strong> ΔX<sub>U</sub> ≈ 0. COP = ${fmt(COPreal,2)} · operás en el límite teórico.`;
+        } else {
+          status.classList.add('warn');
+          statusText.innerHTML = `<strong>MF real (irreversible):</strong> se destruyen ${fmt(destruccion_mf,1)} kJ de exergía. ΔX<sub>U</sub> = ${fmtSign(dXU_mf,1)} kJ &lt; 0.`;
+        }
+      } else if (W <= 0) {
+        status.classList.add('err');
+        statusText.innerHTML = `<strong>W ≤ 0:</strong> una máquina frigorífica necesita trabajo de entrada (W &gt; 0).`;
+      } else if (QL < 0) {
+        status.classList.add('err');
+        statusText.innerHTML = `<strong>MF imposible:</strong> Q<sub>L</sub> &lt; 0 · W &gt; Q<sub>H</sub> · violación del 1° principio.`;
+      } else if (dXU_mf > 0.5) {
+        status.classList.add('err');
+        statusText.innerHTML = `<strong>MF imposible:</strong> COP (${fmt(COPreal,2)}) supera el límite de Carnot (${fmt(COPcarnot,2)}). Viola el 2° principio (ΔX<sub>U</sub> &gt; 0).`;
+      } else if (Math.abs(dXU_mf) < 0.5) {
+        status.classList.add('ok');
+        statusText.innerHTML = `<strong>Reversible (Carnot):</strong> ΔX<sub>U</sub> ≈ 0. COP = ${fmt(COPreal,2)} · operás en el límite teórico.`;
+      } else {
+        status.classList.add('warn');
+        statusText.innerHTML = `<strong>MF real (irreversible):</strong> se destruyen ${fmt(destruccion_mf,1)} kJ de exergía. ΔX<sub>U</sub> = ${fmtSign(dXU_mf,1)} kJ &lt; 0.`;
+      }
+
+    } else {
+      // ── MÁQUINA TÉRMICA ──
+      const etaCarnot = (TH > 0 && TL > 0 && TH > TL) ? 1 - TL/TH : 0;
+
+      if (mode === 'carnot') {
+        W = etaCarnot * QH;
+        inputs.W.value = W.toFixed(0);
+        inputs.slW.value = W.toFixed(0);
+        if (+inputs.slW.max < QH) inputs.slW.max = QH;
+      } else {
+        W = +inputs.W.value;
+      }
+
+      // Resolve QH / QL depending on lock state
+      let resolvedQH = +inputs.QH.value, resolvedQL;
+      if (lockQH && lockQL) {
+        // Ambos fijados: usar ambos tal cual, W se recalcula desde 1° principio
+        resolvedQH = +inputs.QH.value;
+        resolvedQL = +inputs.QL.value;
+        // W overridden by QH - QL (mostraremos inconsistencia si W no coincide)
+      } else if (lockQL) {
+        resolvedQL = +inputs.QL.value;
+        resolvedQH = resolvedQL + W;
+        inputs.QH.value = resolvedQH.toFixed(0);
+        inputs.slQH.value = resolvedQH.toFixed(0);
+      } else {
+        // lockQH o ninguno: QH es el libre
+        resolvedQH = +inputs.QH.value;
+        resolvedQL = resolvedQH - W;
+        inputs.QL.value = resolvedQL.toFixed(0);
+        inputs.slQL.value = resolvedQL.toFixed(0);
+      }
+      const QL = resolvedQL;
+      const QHr = resolvedQH;
+      const etaReal = QHr > 0 ? W/QHr : 0;
+
+      // ── Exergías ──
+      const dXFH = -(1 - T0/TH) * QHr;
+      const dXW  = +W;
+      const dXFL = (1 - T0/TL) * QL;
+      const dXU = dXFH + dXW + dXFL;
+      const destruccion = Math.max(0, -dXU);
+      const xGanada = Math.max(0, dXW) + Math.max(0, dXFL);
+      const xPerdida = Math.max(0, -dXFH) + Math.max(0, -dXFL) + Math.max(0, -dXW);
+      const etaX = xPerdida > 0 ? (xGanada / xPerdida) : 0;
+
+      // ── Update SVG ──
+      $('lblTH').textContent = `T_H = ${fmt(TH)} K`;
+      $('lblQH').textContent = `Q_H entrega ${fmt(QHr)} kJ`;
+      $('lblTL').textContent = `T_L = ${fmt(TL)} K`;
+      $('lblQL').textContent = `Q_L recibe ${fmt(QL)} kJ`;
+      $('lblT0').textContent = `T_0 = ${fmt(T0)} K`;
+      $('lblP0').textContent = `P_0 = ${fmt(P0,1)} kPa`;
+      $('lblEta').textContent = `η = ${(etaReal*100).toFixed(1).replace('.',',')}%`;
+      $('lblQHval').textContent = `${fmt(QHr)} kJ`;
+      $('lblQLval').textContent = `${fmt(QL)} kJ`;
+      $('lblWval').textContent  = `W = ${fmt(W)} kJ`;
+      $('lblW').textContent     = `${fmt(W)} kJ`;
+
+      // Arrow colors back to MT
+      $('arrowQH').setAttribute('stroke','#f87171');
+      $('arrowW').setAttribute('stroke','#4ade80');
+      $('arrowW').setAttribute('color','#4ade80');
+      $('arrowQL').setAttribute('stroke','#60a5fa');
+
+      const maxQ = Math.max(QHr, Math.abs(QL), Math.abs(W), 1);
+      const wScale = (val) => Math.max(2, Math.min(16, (Math.abs(val)/maxQ) * 14 + 2));
+      $('arrowQH').setAttribute('stroke-width', wScale(QH));
+      $('arrowQH').setAttribute('x1', 300); $('arrowQH').setAttribute('y1', 115);
+      $('arrowQH').setAttribute('x2', 300); $('arrowQH').setAttribute('y2', 195);
+      $('arrowQL').setAttribute('stroke-width', wScale(QL));
+      $('arrowW').setAttribute('stroke-width',  wScale(W));
+
+      if (QL < 0) {
+        $('arrowQL').setAttribute('x1', 300); $('arrowQL').setAttribute('y1', 375);
+        $('arrowQL').setAttribute('x2', 300); $('arrowQL').setAttribute('y2', 295);
+      } else {
+        $('arrowQL').setAttribute('x1', 300); $('arrowQL').setAttribute('y1', 295);
+        $('arrowQL').setAttribute('x2', 300); $('arrowQL').setAttribute('y2', 375);
+      }
+      if (W < 0) {
+        $('arrowW').setAttribute('x1', 490); $('arrowW').setAttribute('y1', 245);
+        $('arrowW').setAttribute('x2', 350); $('arrowW').setAttribute('y2', 245);
+      } else {
+        $('arrowW').setAttribute('x1', 350); $('arrowW').setAttribute('y1', 245);
+        $('arrowW').setAttribute('x2', 490); $('arrowW').setAttribute('y2', 245);
+      }
+
+      // Exergy markers
+      $('exFH').textContent = fmtSign(dXFH);
+      $('exFL').textContent = fmtSign(dXFL);
+      $('exW').textContent  = fmtSign(dXW);
+
+      // Results
+      $('resEtaReal').innerHTML   = `${(etaReal*100).toFixed(1).replace('.',',')}<span class="unit">%</span>`;
+      $('resEtaCarnot').innerHTML = `${(etaCarnot*100).toFixed(1).replace('.',',')}<span class="unit">%</span>`;
+      $('resQL').innerHTML        = `${fmt(QL)}<span class="unit">kJ</span>`;
+      const ratio = etaCarnot > 0 ? etaReal / etaCarnot : 0;
+      $('resRatio').innerHTML     = `${(ratio*100).toFixed(0).replace('.',',')}<span class="unit">%</span>`;
+
+      const maxX = Math.max(Math.abs(dXFH), Math.abs(dXFL), Math.abs(dXW), 1);
+      const updateBar = (id, valId, val) => {
+        const bar = $(id), valEl = $(valId);
+        const pct = Math.min(50, Math.abs(val) / maxX * 50);
+        if (val >= 0) {
+          bar.classList.remove('neg'); bar.classList.add('pos');
+          bar.style.left = '50%'; bar.style.right = ''; bar.style.width = pct + '%';
+        } else {
+          bar.classList.remove('pos'); bar.classList.add('neg');
+          bar.style.right = '50%'; bar.style.left = ''; bar.style.width = pct + '%';
+        }
+        valEl.textContent = fmtSign(val) + ' kJ';
+      };
+      updateBar('bFH', 'vFH', dXFH);
+      updateBar('bFL', 'vFL', dXFL);
+      updateBar('bW',  'vW',  dXW);
+
+      $('resDXU').className = 'sim-result-val ' + (Math.abs(dXU) < 0.5 ? '' : (dXU < 0 ? 'neg' : 'pos'));
+      $('resDXU').innerHTML = `${fmtSign(dXU,1)}<span class="unit">kJ</span>`;
+      $('resDestr').innerHTML = `${fmt(destruccion,1)}<span class="unit">kJ</span>`;
+      $('resEtaX').innerHTML  = `${(etaX*100).toFixed(1).replace('.',',')}<span class="unit">%</span>`;
+
+      // Status
+      const status = $('simStatus'), statusText = $('simStatusText');
+      status.classList.remove('ok','warn','err');
+      // Caso especial: ambos QH y QL fijados → verificar consistencia con 1° principio
+      if (lockQH && lockQL) {
+        const WimplicadoMT = resolvedQH - resolvedQL;
+        const discrepancia = Math.abs(WimplicadoMT - W);
+        if (discrepancia > 0.5) {
+          status.classList.add('err');
+          statusText.innerHTML = `<strong>MT inconsistente:</strong> con Q<sub>H</sub> = ${fmt(resolvedQH)} kJ y Q<sub>L</sub> = ${fmt(resolvedQL)} kJ, el 1° principio exige W = ${fmt(WimplicadoMT)} kJ, pero W configurado = ${fmt(W)} kJ. Ajustá W o desbloqueá Q<sub>H</sub>/Q<sub>L</sub>.`;
+        } else if (dXU > 0.5) {
+          status.classList.add('err');
+          statusText.innerHTML = `<strong>MT imposible:</strong> W (${fmt(W)} kJ) supera el límite de Carnot (${(etaCarnot*QHr).toFixed(0)} kJ). Viola el 2° principio (ΔX<sub>U</sub> &gt; 0).`;
+        } else if (QL < 0) {
+          status.classList.add('err');
+          statusText.innerHTML = `<strong>MT imposible:</strong> Q<sub>L</sub> &lt; 0 con estos parámetros. Violación del 1° principio.`;
+        } else if (Math.abs(dXU) < 0.5) {
+          status.classList.add('ok');
+          statusText.innerHTML = `<strong>Reversible:</strong> ΔX<sub>U</sub> ≈ 0. Operando en el límite de Carnot.`;
+        } else {
+          status.classList.add('warn');
+          statusText.innerHTML = `<strong>MT real (irreversible):</strong> se destruyen ${fmt(destruccion,1)} kJ de exergía. ΔX<sub>U</sub> = ${fmtSign(dXU,1)} kJ &lt; 0.`;
+        }
+      } else if (W < 0) {
+        status.classList.add('warn');
+        statusText.innerHTML = `<strong>W &lt; 0:</strong> el sistema está consumiendo trabajo (modo MF/bomba de calor).`;
+      } else if (W > QHr + 0.01) {
+        status.classList.add('err');
+        statusText.innerHTML = `<strong>MT imposible:</strong> W &gt; Q<sub>H</sub> · violación del 1° principio.`;
+      } else if (dXU > 0.5) {
+        status.classList.add('err');
+        statusText.innerHTML = `<strong>MT imposible:</strong> W (${fmt(W)} kJ) supera el límite de Carnot (${(etaCarnot*QHr).toFixed(0)} kJ). Viola el 2° principio (ΔX<sub>U</sub> &gt; 0).`;
+      } else if (Math.abs(dXU) < 0.5) {
+        status.classList.add('ok');
+        statusText.innerHTML = `<strong>Reversible:</strong> ΔX<sub>U</sub> ≈ 0. Estás operando en el límite de Carnot, sin destrucción de exergía.`;
+      } else {
+        status.classList.add('warn');
+        statusText.innerHTML = `<strong>Real (irreversible):</strong> se destruyen ${fmt(destruccion,1)} kJ de exergía. ΔX<sub>U</sub> = ${fmtSign(dXU,1)} kJ &lt; 0.`;
+      }
+    }
+  }
+
+  // Initial calc
+  recalc();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  JUMPS · KEYBOARD · SEARCH · FILTERS
+// ═══════════════════════════════════════════════════════════════════
+function setupJumps() {
+  document.querySelectorAll('[data-jump]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      const n = +el.dataset.jump;
+      switchTab('consultas');
+      setTimeout(() => {
+        activeFilter = 'all'; bookmarkOnly = false;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.cat==='all'));
+        searchTerm = ''; document.getElementById('search').value = '';
+        applyFilters();
+        const card = document.querySelector(`[data-id="${n}"]`);
+        if (card) {
+          card.scrollIntoView({ behavior:'smooth', block:'center' });
+          if (!card.classList.contains('open')) toggleCard(card);
+          card.style.transition = 'box-shadow 0.4s';
+          card.style.boxShadow = '0 0 0 2px var(--a)';
+          setTimeout(() => card.style.boxShadow = '', 1800);
+        }
+      }, 300);
+    });
+  });
+}
+
+function setupFilters() {
+  document.querySelectorAll('.filter-btn').forEach(btn => btn.addEventListener('click', () => {
+    if (btn.dataset.special === 'bookmarked') {
+      bookmarkOnly = !bookmarkOnly;
+      btn.classList.toggle('active', bookmarkOnly);
+    } else {
+      activeFilter = btn.dataset.cat;
+      bookmarkOnly = false;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        if (!b.dataset.special) b.classList.toggle('active', b===btn);
+        else b.classList.remove('active');
+      });
+    }
+    applyFilters();
+  }));
+}
+
+function setupSearch() {
+  document.getElementById('search').addEventListener('input', e => {
+    searchTerm = e.target.value.toLowerCase().trim();
+    applyFilters();
+  });
+}
+
+function setupKeyboard() {
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      switchTab('consultas');
+      setTimeout(() => document.getElementById('search').focus(), 100);
+    }
+    if (e.key === 'Escape') {
+      const search = document.getElementById('search');
+      if (document.activeElement === search) {
+        search.value = ''; searchTerm = ''; applyFilters(); search.blur();
+      }
+    }
+    if (!e.metaKey && !e.ctrlKey && !e.altKey && document.activeElement.tagName !== 'INPUT') {
+      const tabs = ['inicio','consultas','teoria','diagramas','calc','simulador'];
+      const idx = +e.key - 1;
+      if (idx >= 0 && idx < tabs.length) switchTab(tabs[idx]);
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════════
+function init() {
+  loadTheme();
+  renderCards();
+  setupTabs();
+  setupFilters();
+  setupSearch();
+  setupCalculators();
+  setupDiagrams();
+  setupSimulator();
+  setupJumps();
+  setupKeyboard();
+  updateBookmarkUI();
+  updateProgress();
+  applyFilters();
+  animateCounters();
+  setTimeout(renderKatex, 100);
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+</script>
+
+</body>
+</html>
