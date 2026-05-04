@@ -1229,8 +1229,8 @@ footer .heart { color: var(--a); }
 </section>
 <!-- ═══════════════ SIMULADOR ═══════════════ -->
 <section class="panel" id="panel-simulador" role="tabpanel">
-  <h2 class="panel-h">Simulador <em>de máquina térmica</em> + exergía</h2>
-  <p class="panel-sub">Configurá las temperaturas de las fuentes, el calor entregado y el trabajo extraído. El cálculo de exergía se actualiza en tiempo real según el punto muerto que elijas.</p>
+  <h2 class="panel-h" id="simPanelTitle">Simulador <em>de máquina térmica</em> + exergía</h2>
+  <p class="panel-sub" id="simPanelSub">Configurá las temperaturas de las fuentes, el calor entregado y el trabajo extraído. El cálculo de exergía se actualiza en tiempo real según el punto muerto que elijas.</p>
 
   <div class="sim-grid">
 
@@ -1323,8 +1323,8 @@ footer .heart { color: var(--a); }
         <div class="sim-section">
           <div class="sim-section-h">Modo de operación</div>
           <div class="sim-mode">
-            <button class="sim-mode-btn active" data-mode="real">Real (defino W)</button>
-            <button class="sim-mode-btn" data-mode="carnot">Carnot (W = η_C · Q_H)</button>
+            <button class="sim-mode-btn active" data-mode="real" id="btnModeReal">Real (defino W)</button>
+            <button class="sim-mode-btn" data-mode="carnot" id="btnModeCarnot">Carnot (W = η_C · Q_H)</button>
           </div>
         </div>
 
@@ -1485,7 +1485,7 @@ footer .heart { color: var(--a); }
       </div>
       <div class="t-callout info">
         <div class="t-callout-h">💡 Cómo experimentar</div>
-        <div class="t-callout-text">Empezá moviendo <strong>T<sub>0</sub></strong>: cuando T<sub>0</sub> se acerca a T<sub>H</sub>, la fuente caliente pierde menos exergía (su capacidad de producir trabajo es menor). Probá modo <strong>Carnot</strong>: deberías ver ΔX<sub>U</sub> ≈ 0. Después pasá a <strong>Real</strong> y bajá W: vas a ver cómo aparece destrucción de exergía. Si subís W por encima del límite de Carnot, el sistema marca <strong>imposible</strong> (violaría el 2° principio). <strong>Modo MF:</strong> si ponés T<sub>L</sub> &gt; T<sub>H</sub> el simulador cambia automáticamente a máquina frigorífica — el trabajo W ahora entra al sistema para bombear calor del foco frío al caliente, y los resultados muestran COP en vez de rendimiento.</div>
+        <div class="t-callout-text">Empezá moviendo <strong>T<sub>0</sub></strong>: cuando T<sub>0</sub> se acerca a T<sub>H</sub>, la fuente caliente pierde menos exergía (su capacidad de producir trabajo es menor). Probá modo <strong>Carnot</strong>: deberías ver ΔX<sub>U</sub> ≈ 0. Después pasá a <strong>Real</strong> y bajá W: vas a ver cómo aparece destrucción de exergía. Si subís W por encima del límite de Carnot, el sistema marca <strong>imposible</strong> (violaría el 2° principio). <strong>Modo MF:</strong> si ponés T<sub>L</sub> &gt; T<sub>H</sub> el simulador cambia automáticamente a máquina frigorífica — el trabajo W ahora entra al sistema para bombear calor del foco frío al caliente, y los resultados muestran COP en vez de rendimiento. <strong>El toggle Carnot funciona también en MF:</strong> calcula W = Q<sub>L</sub> / COP<sub>Carnot</sub> (el trabajo mínimo ideal para ese enfriamiento), y deberías ver ΔX<sub>U</sub> ≈ 0. En modo Real podés bajar o subir W para ver cómo cambia la irreversibilidad.</div>
       </div>
     </div>
   </div>
@@ -1896,10 +1896,10 @@ function setupSimulator() {
   // Estado inicial
   applyQLock();
 
-  // Mode selector
-  document.querySelectorAll('.sim-mode-btn').forEach(b => {
+  // Mode selector — scoped to data-mode buttons only
+  document.querySelectorAll('.sim-mode-btn[data-mode]').forEach(b => {
     b.addEventListener('click', () => {
-      document.querySelectorAll('.sim-mode-btn').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.sim-mode-btn[data-mode]').forEach(x => x.classList.remove('active'));
       b.classList.add('active');
       mode = b.dataset.mode;
       const wRow = inputs.W.closest('.sim-section');
@@ -1960,6 +1960,10 @@ function setupSimulator() {
       $('lblResEtaCarnot').textContent = 'COP Carnot (límite)';
       $('lblResQL').textContent        = 'Q_L absorbido del frío';
       $('lblResRatio').textContent     = 'COP real / COP Carnot';
+      // Update panel title and mode buttons for MF
+      $('simPanelTitle').innerHTML       = 'Simulador <em>de máquina frigorífica</em> + exergía';
+      $('simPanelSub').textContent       = 'Configurá las temperaturas de los focos, el calor y el trabajo suministrado. La MF se detectó porque T_L > T_H.';
+      $('btnModeCarnot').innerHTML       = 'Carnot (W = Q<sub>L</sub> / COP<sub>C</sub>)';
     } else {
       $('secHotLabel').textContent    = 'Fuente caliente';
       $('secColdLabel').textContent   = 'Fuente fría';
@@ -1983,6 +1987,10 @@ function setupSimulator() {
       $('lblResEtaCarnot').textContent = 'η Carnot (límite)';
       $('lblResQL').textContent        = 'Q_L cedido';
       $('lblResRatio').textContent     = 'η real / η Carnot';
+      // Restore panel title and mode buttons for MT
+      $('simPanelTitle').innerHTML       = 'Simulador <em>de máquina térmica</em> + exergía';
+      $('simPanelSub').textContent       = 'Configurá las temperaturas de las fuentes, el calor entregado y el trabajo extraído. El cálculo de exergía se actualiza en tiempo real según el punto muerto que elijas.';
+      $('btnModeCarnot').innerHTML       = 'Carnot (W = η<sub>C</sub> · Q<sub>H</sub>)';
     }
 
     let W;
